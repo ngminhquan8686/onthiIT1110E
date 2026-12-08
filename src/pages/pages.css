@@ -1,0 +1,209 @@
+/* Trang Tổng quan, Chuyên đề, Tóm tắt */
+.stack {
+  display: grid;
+  gap: var(--space-8);
+}
+.section-title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-4);
+}
+.empty {
+  color: var(--color-text-muted);
+}
+
+/* ---- Dashboard ---- */
+.hero-actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-4);
+}
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.hero-card p {
+  color: var(--color-text-muted);
+  max-width: 48ch;
+}
+.hero-card h2 {
+  font-size: var(--text-xl);
+}
+.hero-card--exam {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+.chapter-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.chapter-card__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.chapter-card__title {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+}
+.chapter-card__meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.history-list li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+}
+.history-row__score {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.history-row__date {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Chapters ---- */
+.breadcrumb {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.filter-group__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+  margin-right: var(--space-1);
+}
+.chip {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.chip:hover {
+  background: var(--color-surface-hover);
+}
+.chip[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-text);
+}
+.problem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.problem-list li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
+.problem-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.problem-row:hover {
+  background: var(--color-surface-hover);
+}
+.problem-row__title {
+  font-weight: var(--weight-medium);
+}
+.problem-row__badges {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* ---- Summary (markdown) ---- */
+.md {
+  max-width: var(--measure);
+  line-height: var(--leading-body);
+}
+.md > * + * {
+  margin-top: var(--space-4);
+}
+.md h2 {
+  margin-top: var(--space-8);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.md h3 {
+  margin-top: var(--space-6);
+}
+.md ul,
+.md ol {
+  padding-left: var(--space-6);
+  display: grid;
+  gap: var(--space-2);
+}
+.md table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-sm);
+}
+.md th,
+.md td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+}
+.md th {
+  background: var(--color-surface-2);
+}
+.summary-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-12);
+}
+
+@media (max-width: 760px) {
+  .hero-actions {
+    grid-template-columns: 1fr;
+  }
+  .problem-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-inline: var(--space-4);
+  }
+}
