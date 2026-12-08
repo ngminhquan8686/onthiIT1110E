@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: Ôn thi IT1110E",
+  "extensions": {
+    "colorMeta": {
+      "accent-teal": { "role": "primary", "displayName": "Accent Teal" },
+      "mark-python-yellow": { "role": "secondary", "displayName": "Python Yellow (the mark)" },
+      "shell-teal-ink": { "role": "neutral", "displayName": "Teal Ink Shell" },
+      "paper": { "role": "neutral", "displayName": "Cool Paper" },
+      "code-well": { "role": "neutral", "displayName": "Doctest Well" }
+    },
+    "typographyMeta": {
+      "page-title": { "displayName": "Page title", "purpose": "One h1 per page." },
+      "body": { "displayName": "Body", "purpose": "UI text and English problem statements." },
+      "code": { "displayName": "Code", "purpose": "Editor, code wells, timers, scores." }
+    },
+    "shadows": [
+      { "name": "shadow-1", "value": "0 1px 2px rgb(18 52 63 / 0.06), 0 1px 1px rgb(18 52 63 / 0.04)", "purpose": "Resting cards and buttons." },
+      { "name": "shadow-2", "value": "0 4px 12px -2px rgb(18 52 63 / 0.1), 0 2px 4px -1px rgb(18 52 63 / 0.06)", "purpose": "Hover on interactive cards." },
+      { "name": "shadow-3", "value": "0 16px 32px -8px rgb(18 52 63 / 0.18), 0 4px 8px -2px rgb(18 52 63 / 0.08)", "purpose": "Popovers and dialogs." }
+    ],
+    "motion": [
+      { "name": "dur-fast", "value": "120ms", "purpose": "Hover/press colour changes." },
+      { "name": "dur-base", "value": "180ms", "purpose": "Nav mark, card lift." },
+      { "name": "dur-slow", "value": "240ms", "purpose": "Theme crossfade, ring fill." },
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Arrivals." }
+    ],
+    "breakpoints": [{ "name": "nav-stack", "value": "720px" }, { "name": "page-compact", "value": "640px" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button", "kind": "button", "refersTo": "button-primary",
+      "description": "One per screen: Nộp bài, Bắt đầu thi.",
+      "html": "<button class=\"ds-btn\">Nộp bài</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;border:0;border-radius:8px;background:#0b6b6b;color:#fff;font:600 14px 'Be Vietnam Pro',system-ui,sans-serif;box-shadow:0 1px 2px rgb(18 52 63/.06)}.ds-btn:hover{background:#085757}"
+    },
+    {
+      "name": "Top bar nav", "kind": "nav", "refersTo": "topbar",
+      "description": "Teal-ink header; active link carries the yellow mark.",
+      "html": "<nav class=\"ds-nav\"><a class=\"on\">Tổng quan</a><a>Chuyên đề</a><a>Thi thử</a><a>Lịch sử</a></nav>",
+      "css": ".ds-nav{display:flex;height:56px;background:#12343f;padding:0 24px;font:500 14px 'Be Vietnam Pro',system-ui,sans-serif}.ds-nav a{display:flex;align-items:center;padding:0 12px;color:#b2c8c6;position:relative}.ds-nav a.on{color:#e6f0ee;font-weight:600}.ds-nav a.on:after{content:'';position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#f2c230}"
+    },
+    {
+      "name": "Doctest well", "kind": "custom", "refersTo": "code-well",
+      "description": "Every code fragment sits here.",
+      "html": "<pre class=\"ds-well\">def word_freq(text):\n    # YOUR CODE HERE\n    pass</pre>",
+      "css": ".ds-well{background:#eef5e6;border:1px solid #d3e2c6;border-radius:8px;padding:12px 16px;color:#1b2a22;font:14px/1.6 'JetBrains Mono Variable',ui-monospace,monospace}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Python docs, not the Moodle course page",
+    "overview": "A calm, docs-like practice room: teal-ink shell, cool paper ground, one teal accent, Python yellow reserved for the active-location mark, and code always in a doctest-green well.",
+    "keyCharacteristics": ["Teal-ink header", "Yellow active mark", "Doctest-green code wells", "Be Vietnam Pro + JetBrains Mono"],
+    "rules": [
+      { "name": "One yellow", "body": "Yellow only marks the current location and the brand.", "section": "colors" },
+      { "name": "Code lives in the well", "body": "Monospace code always sits on --code-bg.", "section": "colors" }
+    ],
+    "dos": ["Use semantic tokens only", "One primary button per screen", "Pair state colour with text"],
+    "donts": ["No gradients, glass or emoji icons", "No pure white page ground", "No terminal/IDE costume"]
+  }
+}

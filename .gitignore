@@ -2,3 +2,4 @@ node_modules/
 dist/
 .superpowers/
 tsconfig.tsbuildinfo
+.impeccable/hook.cache.json

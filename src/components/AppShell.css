@@ -1,0 +1,198 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.shell__main:focus-visible {
+  outline: none;
+}
+
+/* ---------- skip link ---------- */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  z-index: calc(var(--z-header) + 1);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-mark);
+  color: var(--color-on-mark);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.skip-link:focus-visible {
+  transform: none;
+  outline-color: var(--color-shell-text);
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background: var(--color-shell);
+  color: var(--color-shell-text);
+  border-bottom: var(--border-width) solid var(--color-shell-border);
+  /* the shell owns its own focus colour: yellow reads on teal ink in both themes */
+  --color-focus: var(--color-mark);
+}
+
+.topbar__inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  height: var(--header-h);
+  padding-inline: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-shell-text);
+  text-decoration: none;
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+}
+.brand__code {
+  font-family: var(--font-mono);
+  font-weight: var(--weight-semibold);
+  font-size: 0.94em;
+  letter-spacing: 0;
+}
+.brand__tile--a {
+  fill: var(--color-mark);
+}
+.brand__tile--b {
+  fill: var(--color-shell-text);
+  fill-opacity: 0.9;
+  stroke: var(--color-shell);
+  stroke-width: 2;
+}
+
+/* ---------- nav ---------- */
+.mainnav {
+  align-self: stretch;
+  min-width: 0;
+}
+.mainnav ul {
+  display: flex;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: var(--space-1);
+}
+.mainnav li {
+  display: flex;
+}
+.mainnav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-3);
+  color: var(--color-shell-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.mainnav__link::after {
+  /* the yellow mark: where you are */
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 0;
+  height: 3px;
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  background: var(--color-mark);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.mainnav__link:hover {
+  color: var(--color-shell-text);
+}
+.mainnav__link:focus-visible {
+  outline-offset: -4px;
+}
+.mainnav__link.is-active {
+  color: var(--color-shell-text);
+  font-weight: var(--weight-semibold);
+}
+.mainnav__link.is-active::after {
+  transform: scaleX(1);
+}
+
+.topbar__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: var(--border-width) solid var(--color-shell-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-shell-text);
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.theme-toggle:hover {
+  background: var(--color-shell-hover);
+}
+
+/* ---------- small screens: nav moves to its own row ---------- */
+@media (max-width: 720px) {
+  .topbar__inner {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    column-gap: var(--space-4);
+    padding-inline: var(--space-4);
+  }
+  .brand {
+    height: 52px;
+  }
+  .topbar__actions {
+    order: 2;
+  }
+  .mainnav {
+    order: 3;
+    flex-basis: calc(100% + 2 * var(--space-4));
+    margin-inline: calc(var(--space-4) * -1);
+    border-top: var(--border-width) solid var(--color-shell-border);
+  }
+  .mainnav ul {
+    height: 44px;
+    gap: 0;
+  }
+  .mainnav li {
+    flex: 1;
+  }
+  .mainnav__link {
+    flex: 1;
+    justify-content: center;
+    padding: 0 var(--space-2);
+  }
+}

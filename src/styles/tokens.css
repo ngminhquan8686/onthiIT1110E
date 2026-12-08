@@ -1,0 +1,244 @@
+/*
+ * Design tokens — "Sphinx docs" world (see DESIGN.md).
+ * Light is the default; [data-theme='dark'] on <html> switches every role.
+ * Components use only these semantic roles, never raw hex.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Typography ---------- */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas,
+    'Liberation Mono', monospace;
+
+  /* fixed rem scale, ratio ≈ 1.2 (product UI, not fluid) */
+  --text-xs: 0.75rem; /* 12 — badges, captions */
+  --text-sm: 0.875rem; /* 14 — labels, meta */
+  --text-md: 1rem; /* 16 — body, statements */
+  --text-lg: 1.125rem; /* 18 — section titles */
+  --text-xl: 1.375rem; /* 22 — card / panel titles */
+  --text-2xl: 1.75rem; /* 28 — page titles */
+  --text-3xl: 2.125rem; /* 34 — dashboard headline */
+  --text-code: 0.875rem; /* 14 — editor + code blocks */
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.4;
+  --leading-body: 1.6;
+  --leading-code: 1.6;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --measure: 70ch;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+
+  /* ---------- Shape ---------- */
+  --radius-xs: 4px; /* inline code, kbd, nav mark */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
+  --border-width: 1px;
+
+  /* ---------- Layout ---------- */
+  --container: 1200px;
+  --header-h: 56px;
+  --z-header: 20;
+  --z-overlay: 40;
+  --z-toast: 60;
+
+  /* ---------- Motion ---------- */
+  --dur-fast: 120ms;
+  --dur-base: 180ms;
+  --dur-slow: 240ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out: arriving */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* leaving */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---------- Color: light ---------- */
+  --color-bg: #f3f5f4; /* cool paper */
+  --color-surface: #fbfcfb; /* cards, panels */
+  --color-surface-2: #e9eeec; /* second neutral layer: toolbars, panel headers */
+  --color-surface-hover: #eef2f0;
+  --color-border: #d3dcd9;
+  --color-border-strong: #7f918b;
+
+  --color-text: #142228;
+  --color-text-muted: #4b5c61;
+  --color-text-subtle: #58686c; /* still ≥4.5:1 on bg */
+
+  /* shell (top bar) — deep teal ink */
+  --color-shell: #12343f;
+  --color-shell-text: #e6f0ee;
+  --color-shell-muted: #b2c8c6;
+  --color-shell-hover: rgb(255 255 255 / 0.08);
+  --color-shell-border: rgb(255 255 255 / 0.1);
+
+  /* accent: primary actions, links, current selection */
+  --color-accent: #0b6b6b;
+  --color-accent-hover: #085757;
+  --color-accent-active: #064848;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #dceeeb;
+  --color-accent-text: #095b5b; /* accent used as text on bg/surface/soft */
+
+  /* the mark: Python yellow — active location + brand glyph only */
+  --color-mark: #f2c230;
+  --color-on-mark: #1c1600;
+
+  /* states */
+  --color-success: #1b7339;
+  --color-success-soft: #e0f1e4;
+  --color-success-text: #175f30;
+  --color-danger: #b42318;
+  --color-danger-hover: #951c13;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fbe4e1;
+  --color-danger-text: #9c1f15;
+  --color-warning: #c27c0e; /* fills, icons, borders */
+  --color-warning-soft: #fcefd5;
+  --color-warning-text: #7f4a00;
+  --color-info-soft: #e0ecf5;
+  --color-info-text: #1d4f7a;
+
+  --color-focus: #0b6b6b;
+  --color-selection: #c6e4df;
+  --color-scrim: rgb(9 22 27 / 0.5);
+
+  /* elevation: offset + soft blur, tinted by the shell ink */
+  --shadow-1: 0 1px 2px rgb(18 52 63 / 0.06), 0 1px 1px rgb(18 52 63 / 0.04);
+  --shadow-2: 0 4px 12px -2px rgb(18 52 63 / 0.1), 0 2px 4px -1px rgb(18 52 63 / 0.06);
+  --shadow-3: 0 16px 32px -8px rgb(18 52 63 / 0.18), 0 4px 8px -2px rgb(18 52 63 / 0.08);
+
+  /* ---------- Code / editor (doctest well) ---------- */
+  --code-bg: #eef5e6;
+  --code-border: #d3e2c6;
+  --code-text: #1b2a22;
+  --code-gutter-bg: #e5eedb;
+  --code-gutter-text: #56664f;
+  --code-gutter-border: #d3e2c6;
+  --code-active-line: #e5f0da;
+  --code-active-gutter: #dbe8cf;
+  --code-selection: #c4ded0;
+  --code-cursor: #0b6b6b;
+  --code-match: #f6e3a1;
+
+  --syntax-keyword: #7b2d86; /* def, if, return — mực tím */
+  --syntax-string: #94400c;
+  --syntax-number: #0c5a9c;
+  --syntax-comment: #5e6a5a;
+  --syntax-function: #0a6464;
+  --syntax-definition: #1d4a93; /* names being defined */
+  --syntax-builtin: #7a4a00; /* print, len, range */
+  --syntax-constant: #a2311b; /* True, False, None */
+  --syntax-operator: #3d4842;
+  --syntax-punctuation: #46524b;
+  --syntax-variable: #1b2a22;
+  --syntax-invalid: #b42318;
+
+  /* exam timer */
+  --color-timer: var(--color-text);
+  --color-timer-warning: var(--color-danger-text);
+  --color-timer-warning-bg: var(--color-danger-soft);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0d171b;
+  --color-surface: #132126;
+  --color-surface-2: #18292f;
+  --color-surface-hover: #1b2e34;
+  --color-border: #27393f;
+  --color-border-strong: #5f7a82;
+
+  --color-text: #e2ecea;
+  --color-text-muted: #a2b5b7;
+  --color-text-subtle: #8fa4a7;
+
+  --color-shell: #0f2b33;
+  --color-shell-text: #e2ecea;
+  --color-shell-muted: #a3b8ba;
+  --color-shell-hover: rgb(255 255 255 / 0.06);
+  --color-shell-border: rgb(255 255 255 / 0.08);
+
+  --color-accent: #4cc0b8;
+  --color-accent-hover: #6dd2cb;
+  --color-accent-active: #8fe0da;
+  --color-on-accent: #04201f;
+  --color-accent-soft: #123838;
+  --color-accent-text: #7dd6cf;
+
+  --color-mark: #f5cd4a;
+  --color-on-mark: #1c1600;
+
+  --color-success: #5cc986;
+  --color-success-soft: #12301f;
+  --color-success-text: #7ad69c;
+  --color-danger: #f0857c;
+  --color-danger-hover: #f5a39c;
+  --color-on-danger: #2a0906;
+  --color-danger-soft: #3a1714;
+  --color-danger-text: #f6a39b;
+  --color-warning: #f0b54a;
+  --color-warning-soft: #35260c;
+  --color-warning-text: #f3c56e;
+  --color-info-soft: #13283a;
+  --color-info-text: #8cc0ec;
+
+  --color-focus: #6dd2cb;
+  --color-selection: #1f4a46;
+  --color-scrim: rgb(0 0 0 / 0.6);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 0.45), 0 2px 4px -1px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 16px 32px -8px rgb(0 0 0 / 0.6), 0 4px 8px -2px rgb(0 0 0 / 0.35);
+
+  --code-bg: #0f1d17;
+  --code-border: #1f3329;
+  --code-text: #dbe7df;
+  --code-gutter-bg: #0b1712;
+  --code-gutter-text: #7a9286;
+  --code-gutter-border: #1f3329;
+  --code-active-line: #13251d;
+  --code-active-gutter: #13251d;
+  --code-selection: #24493e;
+  --code-cursor: #6dd2cb;
+  --code-match: #4a3f12;
+
+  --syntax-keyword: #d6a3e6;
+  --syntax-string: #e8b27c;
+  --syntax-number: #82bdf2;
+  --syntax-comment: #82978b;
+  --syntax-function: #62d1c7;
+  --syntax-definition: #9dbfff;
+  --syntax-builtin: #e6c36e;
+  --syntax-constant: #f29c80;
+  --syntax-operator: #b9c7bf;
+  --syntax-punctuation: #a9b8b0;
+  --syntax-variable: #dbe7df;
+  --syntax-invalid: #f0857c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+  }
+}
