@@ -1,0 +1,95 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { ChapterId, Difficulty, Problem } from '../problems/types'
+import { buildExam, scoreQuestion, EXAM_SLOTS, EXAM_DURATION_MS } from './buildExam'
+import { startExam, getActiveExam, saveExamCode, remainingMs, isExpired, finishExam, getHistory } from './session'
+
+function installMock() {
+  const m = new Map<string, string>()
+  ;(globalThis as any).localStorage = {
+    getItem: (k: string) => (m.has(k) ? m.get(k)! : null),
+    setItem: (k: string, v: string) => void m.set(k, String(v)),
+    removeItem: (k: string) => void m.delete(k),
+  }
+}
+
+const mk = (chapter: ChapterId, difficulty: Difficulty, n: number): Problem => ({
+  id: `c${chapter}-${difficulty}-${n}`, chapter, title: 't', difficulty, statement: '', starterCode: '',
+  sampleTests: [], hiddenTests: [], solution: '',
+})
+const chapters: ChapterId[] = [2, 3, 4, 5, 67, 8]
+const pool: Problem[] = chapters.flatMap((c) =>
+  (['easy', 'medium', 'hard'] as Difficulty[]).flatMap((d) => [mk(c, d, 1), mk(c, d, 2)]))
+const byId = (id: string) => pool.find((p) => p.id === id)!
+
+describe('buildExam', () => {
+  it('returns 5 ids, one per slot, with target difficulty', () => {
+    const ids = buildExam(pool, new Set(), () => 0)
+    expect(ids).toHaveLength(5)
+    const diffs = ['easy', 'easy', 'medium', 'medium', 'hard']
+    ids.forEach((id, i) => {
+      expect(EXAM_SLOTS[i]).toContain(byId(id).chapter)
+      expect(byId(id).difficulty).toBe(diffs[i])
+    })
+    expect(new Set(ids).size).toBe(5)
+  })
+  it('prefers unseen problems', () => {
+    const seen = new Set(pool.filter((p) => p.id.endsWith('-1')).map((p) => p.id))
+    for (const r of [0, 0.5, 0.99]) {
+      buildExam(pool, seen, () => r).forEach((id) => expect(seen.has(id)).toBe(false))
+    }
+  })
+  it('still returns problems when all are seen', () => {
+    const ids = buildExam(pool, new Set(pool.map((p) => p.id)), () => 0.3)
+    expect(ids).toHaveLength(5)
+  })
+  it('falls back to any difficulty when target missing', () => {
+    const p = pool.filter((x) => !(x.chapter === 8 && x.difficulty === 'hard'))
+    const ids = buildExam(p, new Set(), () => 0)
+    expect(byId(ids[4]).chapter).toBe(8)
+  })
+  it('skips slots with no problems', () => {
+    const p = pool.filter((x) => x.chapter !== 4)
+    expect(buildExam(p, new Set(), () => 0)).toHaveLength(4)
+  })
+})
+
+describe('scoreQuestion', () => {
+  it('rounds to 2 digits', () => {
+    expect(scoreQuestion(7, 10)).toBe(1.4)
+    expect(scoreQuestion(0, 8)).toBe(0)
+    expect(scoreQuestion(1, 3)).toBe(0.67)
+    expect(scoreQuestion(3, 3)).toBe(2)
+  })
+  it('total 0 gives 0', () => expect(scoreQuestion(0, 0)).toBe(0))
+})
+
+describe('session', () => {
+  beforeEach(installMock)
+
+  it('remainingMs / isExpired', () => {
+    const s = { id: 'a', problemIds: [], startedAt: 1000, codes: {} }
+    expect(remainingMs(s, 1000)).toBe(EXAM_DURATION_MS)
+    expect(remainingMs(s, 1000 + EXAM_DURATION_MS + 5000)).toBe(0)
+    expect(isExpired(s, 1000 + EXAM_DURATION_MS - 1)).toBe(false)
+    expect(isExpired(s, 1000 + EXAM_DURATION_MS)).toBe(true)
+  })
+  it('start, save code, finish', () => {
+    expect(getActiveExam()).toBeNull()
+    const s = startExam()
+    expect(getActiveExam()?.id).toBe(s.id)
+    saveExamCode('p1', 'x=1')
+    expect(getActiveExam()?.codes.p1).toBe('x=1')
+    finishExam(getActiveExam()!, { p1: { passed: 1, total: 2, score: 1, tests: [] } })
+    expect(getActiveExam()).toBeNull()
+    const h = getHistory()
+    expect(h[0].id).toBe(s.id)
+    expect(h[0].submittedAt).toBeTypeOf('number')
+  })
+  it('history is newest first; corrupt active returns null', () => {
+    const a = startExam(); finishExam(a, {})
+    const b = { ...startExam(), id: 'second' }; finishExam(b, {})
+    expect(getHistory().map((x) => x.id)[0]).toBe('second')
+    ;(globalThis as any).localStorage.setItem('it1110e:v1:exam:active', '{bad')
+    expect(getActiveExam()).toBeNull()
+  })
+})
