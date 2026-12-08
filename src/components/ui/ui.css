@@ -222,3 +222,44 @@ a.card {
   font-weight: var(--weight-semibold);
   color: var(--color-text);
 }
+
+/* ================= ConfirmDialog ================= */
+.dialog {
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
+  padding: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-3);
+}
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+.dialog[open] {
+  animation: dialog-in var(--dur-base) var(--ease-out);
+}
+.dialog__panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+.dialog__title {
+  font-size: var(--text-lg);
+}
+.dialog__body {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

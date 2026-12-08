@@ -1,0 +1,480 @@
+/* Solve workspace: split panes, editor, test results. Also reused by the exam room. */
+
+/* ================= SplitPane ================= */
+.split {
+  --gutter: var(--space-2);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.split--horizontal {
+  flex-direction: row;
+}
+.split--vertical {
+  flex-direction: column;
+}
+.split__pane {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.split__pane > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.split__pane--first {
+  flex: 0 0 calc(var(--split) - var(--gutter) / 2);
+}
+.split__pane--second {
+  flex: 1 1 0;
+}
+
+.split__gutter {
+  position: relative;
+  flex: 0 0 var(--gutter);
+  touch-action: none;
+  border-radius: var(--radius-xs);
+}
+.split--horizontal > .split__gutter {
+  cursor: col-resize;
+}
+.split--vertical > .split__gutter {
+  cursor: row-resize;
+}
+/* the grip: a short hairline that grows into an accent rule while you use it */
+.split__gutter::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  background: var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  transform: translate(-50%, -50%);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    width var(--dur-base) var(--ease-out),
+    height var(--dur-base) var(--ease-out);
+}
+.split--horizontal > .split__gutter::after {
+  width: 2px;
+  height: 32px;
+}
+.split--vertical > .split__gutter::after {
+  width: 32px;
+  height: 2px;
+}
+.split__gutter:hover::after,
+.split__gutter:focus-visible::after,
+.split.is-dragging > .split__gutter::after {
+  background: var(--color-accent);
+}
+.split--horizontal > .split__gutter:hover::after,
+.split--horizontal.is-dragging > .split__gutter::after {
+  height: 100%;
+}
+.split--vertical > .split__gutter:hover::after,
+.split--vertical.is-dragging > .split__gutter::after {
+  width: 100%;
+}
+.split__gutter:focus-visible {
+  outline-offset: -2px;
+}
+.split.is-dragging {
+  user-select: none;
+}
+.split.is-dragging iframe {
+  pointer-events: none;
+}
+
+/* ================= Workspace ================= */
+.workspace {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  padding: var(--space-2);
+  background: var(--color-bg);
+}
+
+.ws-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+  /* contains absolutely positioned .visually-hidden text so it can't stretch the page */
+  position: relative;
+}
+
+/* ---- left: statement / hint / solution ---- */
+.ws-problem-head {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-6) var(--space-3);
+}
+.ws-breadcrumb {
+  margin: 0;
+}
+.ws-title {
+  font-size: var(--text-xl);
+}
+.ws-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ws-tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+.ws-tab {
+  position: relative;
+  padding: var(--space-2) var(--space-3);
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.ws-tab:hover {
+  color: var(--color-text);
+}
+.ws-tab[aria-selected='true'] {
+  color: var(--color-accent-text);
+  font-weight: var(--weight-semibold);
+}
+.ws-tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: -1px;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+.ws-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+.ws-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+}
+.ws-scroll:focus-visible {
+  outline-offset: -2px;
+  border-radius: 0;
+}
+.ws-tabtext {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+}
+.ws-solution-locked {
+  justify-items: start;
+  color: var(--color-text-muted);
+}
+.ws-solved-note {
+  color: var(--color-success-text);
+  font-weight: var(--weight-medium);
+}
+.statement pre {
+  white-space: pre;
+}
+
+/* ---- panel bars (editor toolbar, results header) ---- */
+.panel-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--color-surface-2);
+  border-bottom: var(--border-width) solid var(--color-border);
+  flex-wrap: wrap;
+}
+.panel-bar__title {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0;
+}
+.panel-bar__meta {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.panel-bar__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- editor ---- */
+.ws-editor__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.code-editor {
+  height: 100%;
+}
+.code-editor .cm-editor {
+  height: 100%;
+}
+/* global :focus-visible adds an outline + radius to every focused node; the editor
+   draws its own inset ring on .cm-editor.cm-focused instead */
+.code-editor .cm-content:focus-visible,
+.code-editor .cm-content:focus,
+.code-editor .cm-scroller:focus-visible {
+  outline: none;
+  border-radius: 0;
+}
+
+.ws-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ================= Test results ================= */
+.results {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.results__status {
+  margin-left: auto;
+  padding-right: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.results__status--ok {
+  color: var(--color-success-text);
+}
+.results__status--bad {
+  color: var(--color-danger-text);
+}
+.results__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+.results__empty {
+  display: grid;
+  gap: var(--space-2);
+  max-width: var(--measure);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.results__empty strong {
+  color: var(--color-text);
+}
+.results__tip {
+  color: var(--color-text-subtle);
+}
+.results__error {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.result-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.result-row {
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+}
+summary.result-head {
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--radius-md);
+}
+summary.result-head::-webkit-details-marker {
+  display: none;
+}
+summary.result-head:hover {
+  background: var(--color-surface-hover);
+}
+summary.result-head::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-right: calc(var(--space-1) * -1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--color-text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+.result-disclosure[open] > summary.result-head::before {
+  transform: rotate(45deg);
+}
+.result-title {
+  flex: 1;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.result-badge {
+  flex-shrink: 0;
+}
+.result-spinner {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin 700ms linear infinite;
+  flex-shrink: 0;
+}
+
+.result-detail {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-3);
+}
+.result-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+.result-field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  align-content: start;
+}
+.result-field__label {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+.result-field__sub {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+.result-well {
+  padding: var(--space-2) var(--space-3);
+  max-height: 240px;
+  overflow: auto;
+  font-size: 0.8125rem;
+  white-space: pre;
+}
+.result-well--error {
+  color: var(--color-danger-text);
+}
+.result-empty {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.result-note {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.diff-line {
+  display: block;
+  margin-inline: calc(var(--space-3) * -1);
+  padding-inline: var(--space-3);
+}
+.diff-line--bad {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+}
+.diff-line--want {
+  background: var(--color-success-soft);
+  color: var(--color-success-text);
+}
+.diff-line--missing {
+  background: var(--color-danger-soft);
+  color: var(--color-danger-text);
+  font-style: italic;
+}
+
+/* ================= Full-viewport host (Solve page, exam room) =================
+   Add .ws-fill to the page root: on wide screens the shell becomes exactly one
+   viewport tall, so the panes scroll internally and the page itself never does. */
+.ws-fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+@media (min-width: 900px) {
+  .shell:has(.ws-fill) {
+    height: 100dvh;
+    min-height: 0;
+  }
+  .shell:has(.ws-fill) > .shell__main {
+    min-height: 0;
+  }
+}
+
+/* ================= Narrow screens: stack everything, page scrolls ================= */
+@media (max-width: 899px) {
+  .split,
+  .split--horizontal,
+  .split--vertical {
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .split__gutter {
+    display: none;
+  }
+  .split__pane--first,
+  .split__pane--second {
+    flex: none;
+  }
+  .ws-scroll {
+    overflow: visible;
+    padding: var(--space-4);
+  }
+  .ws-problem-head {
+    padding-inline: var(--space-4);
+  }
+  .ws-editor {
+    height: 60vh;
+    min-height: 320px;
+  }
+  .results__body {
+    overflow: visible;
+  }
+}
