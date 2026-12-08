@@ -1,0 +1,65 @@
+import type { PyodideInterface } from 'pyodide'
+import type { TestCase } from '../problems/types'
+
+export const PY_HARNESS = `
+import contextlib, io, json, os, shutil, sys, tempfile, traceback
+
+_run_counter = 0
+
+def _run(user_code, test_code, stdin, files_json):
+    global _run_counter
+    _run_counter += 1
+    old_cwd = os.getcwd()
+    old_stdin = sys.stdin
+    old_limit = sys.getrecursionlimit()
+    workdir = os.path.join('/tmp', 'run_%d' % _run_counter)
+    shutil.rmtree(workdir, ignore_errors=True)
+    os.makedirs(workdir)
+    out = io.StringIO()
+    error = None
+    try:
+        for name, content in json.loads(files_json).items():
+            path = os.path.join(workdir, name)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, 'w', newline='') as f:
+                f.write(content)
+        os.chdir(workdir)
+        sys.stdin = io.StringIO(stdin or '')
+        sys.setrecursionlimit(500)
+        with contextlib.redirect_stdout(out):
+            try:
+                code = compile(user_code + chr(10) + test_code, '<program>', 'exec')
+                exec(code, {'__name__': '__main__'})
+            except BaseException as e:
+                tb = e.__traceback__
+                if tb is not None and tb.tb_next is not None:
+                    tb = tb.tb_next  # drop the harness frame
+                error = ''.join(traceback.format_exception(type(e), e, tb))
+    finally:
+        sys.setrecursionlimit(old_limit)
+        sys.stdin = old_stdin
+        os.chdir(old_cwd)
+        shutil.rmtree(workdir, ignore_errors=True)
+    return json.dumps({'stdout': out.getvalue(), 'error': error})
+`
+
+interface HarnessState {
+  __onThiHarnessLoaded?: boolean
+}
+
+export function runTestInPyodide(
+  py: PyodideInterface,
+  userCode: string,
+  test: TestCase,
+  files?: Record<string, string>,
+): { stdout: string; error?: string } {
+  const state = py as unknown as HarnessState
+  if (!state.__onThiHarnessLoaded) {
+    py.runPython(PY_HARNESS)
+    state.__onThiHarnessLoaded = true
+  }
+  const run = py.globals.get('_run') as (...args: unknown[]) => string
+  const raw = run(userCode, test.code, test.stdin ?? '', JSON.stringify(files ?? {}))
+  const parsed = JSON.parse(raw) as { stdout: string; error: string | null }
+  return parsed.error ? { stdout: parsed.stdout, error: parsed.error } : { stdout: parsed.stdout }
+}
