@@ -28,6 +28,35 @@ print(p)           # (3, 4)
 
 ## Getter / Setter và đóng gói
 
+Cách trong slide: viết phương thức `get_...` / `set_...` và gọi qua đối tượng, không truy cập thẳng thuộc tính.
+
+```python
+class Animal:
+    def __init__(self, age):
+        self.age = age
+        self.name = None
+
+    def get_age(self):
+        return self.age
+
+    def get_name(self):
+        return self.name
+
+    def set_age(self, newage):
+        self.age = newage
+
+    def set_name(self, newname=""):
+        self.name = newname
+
+a = Animal(3)
+a.set_name("fluffy")
+print(a.get_name(), a.get_age())   # fluffy 3
+```
+
+- Nên dùng `a.get_age()` thay vì `a.age`: giao diện (phương thức) ổn định, cài đặt bên trong có thể đổi mà không phá code ngoài.
+
+Cách khác (tuỳ chọn): `@property` cho phép truy cập như thuộc tính nhưng vẫn kiểm tra dữ liệu.
+
 ```python
 class Account:
     def __init__(self, balance):
@@ -45,7 +74,29 @@ class Account:
 ```
 
 - Tên bắt đầu bằng `_` là quy ước nội bộ; `__x` bị đổi tên (name mangling) để khó truy cập từ ngoài.
-- Dùng `@property` để truy cập như thuộc tính nhưng vẫn kiểm tra dữ liệu.
+
+## Nạp chồng toán tử
+
+```python
+class Fraction:
+    def __init__(self, num, den):
+        self.num, self.den = num, den
+
+    def __add__(self, other):          # dùng cho a + b
+        return Fraction(self.num * other.den + other.num * self.den,
+                        self.den * other.den)
+
+    def __eq__(self, other):           # dùng cho a == b
+        return self.num * other.den == other.num * self.den
+
+    def __str__(self):
+        return f"{self.num}/{self.den}"
+
+print(Fraction(1, 2) + Fraction(1, 3))        # 5/6
+print(Fraction(1, 2) == Fraction(2, 4))       # True
+```
+
+- `a + b` thực chất gọi `a.__add__(b)`; `a == b` gọi `a.__eq__(b)`. Không định nghĩa `__eq__` thì `==` so sánh danh tính (cùng một đối tượng).
 
 ## Kế thừa và đa hình
 
@@ -133,6 +184,7 @@ except InsufficientFunds as e:
 - **`__init__` không có `return` giá trị**, và tên đúng là `__init__` (hai dấu gạch dưới mỗi bên).
 - **Lớp con ghi đè `__init__` mà quên `super().__init__(...)`** thì thuộc tính của lớp cha không được tạo.
 - **`print(obj)` hiện `<... object at 0x...>`** khi chưa định nghĩa `__str__`; `__str__` phải **return** chuỗi, không phải print.
+- **Truy cập thẳng `a.age`** thay vì `a.get_age()` làm hỏng tính đóng gói; `set_...` không `return` gì (kết quả `None`).
 - **`==` giữa hai đối tượng** mặc định so sánh danh tính; cần định nghĩa `__eq__` để so sánh nội dung.
 - **`except:` trống hoặc `except Exception:`** nuốt mọi lỗi và che bug; bắt đúng loại lỗi cần xử lý.
 - **Thứ tự `except`**: nếu `except Exception` đứng trước `except ValueError` thì nhánh sau không bao giờ chạy.
