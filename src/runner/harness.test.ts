@@ -66,4 +66,15 @@ describe('runTestInPyodide', () => {
     runTestInPyodide(py, 'x=1', { code: '', stdin: 'a', expected: '' })
     expect(py.runPython('import os; os.getcwd()')).toBe(cwd0)
   })
+  it('does not leak test code into syntax errors', () => {
+    const r = runTestInPyodide(py, 'def f():', { code: "print('SECRET_HIDDEN')", expected: '' })
+    expect(r.error).toMatch(/IndentationError|SyntaxError/)
+    expect(r.error).not.toContain('SECRET_HIDDEN')
+    expect(r.error).not.toContain('_run')
+  })
+  it('hides test source when the test code has a syntax error', () => {
+    const r = runTestInPyodide(py, 'x = 1', { code: "print('SECRET_HIDDEN'", expected: '' })
+    expect(r.error).toContain('SyntaxError')
+    expect(r.error).not.toContain('SECRET_HIDDEN')
+  })
 })

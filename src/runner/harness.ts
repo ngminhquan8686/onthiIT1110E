@@ -27,14 +27,22 @@ def _run(user_code, test_code, stdin, files_json):
         sys.stdin = io.StringIO(stdin or '')
         sys.setrecursionlimit(500)
         with contextlib.redirect_stdout(out):
+            g = {'__name__': '__main__'}
+            stage = 'user'
             try:
-                code = compile(user_code + chr(10) + test_code, '<program>', 'exec')
-                exec(code, {'__name__': '__main__'})
+                exec(compile(user_code, '<program>', 'exec'), g)
+                stage = 'test'
+                exec(compile(test_code, '<test>', 'exec'), g)
             except BaseException as e:
                 tb = e.__traceback__
                 if tb is not None and tb.tb_next is not None:
                     tb = tb.tb_next  # drop the harness frame
-                error = ''.join(traceback.format_exception(type(e), e, tb))
+                if isinstance(e, SyntaxError) and e.filename == '<test>':
+                    error = 'SyntaxError: invalid syntax in the test code'
+                else:
+                    if isinstance(e, SyntaxError):
+                        tb = None  # compile-time error: no harness frame to show
+                    error = ''.join(traceback.format_exception(type(e), e, tb))
     finally:
         sys.setrecursionlimit(old_limit)
         sys.stdin = old_stdin
