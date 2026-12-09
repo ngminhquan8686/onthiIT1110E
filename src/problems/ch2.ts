@@ -51,7 +51,7 @@ Chỉ cần áp dụng đúng công thức \`F = C * 9 / 5 + 32\` và **trả v�
 ### Độ phức tạp
 - Thời gian: O(1) — chỉ vài phép tính số học.
 - Bộ nhớ: O(1) — không lưu thêm dữ liệu.`,
-    hint: 'Use / (true division) so the result is a float.',
+    hint: 'Dùng / (chia thực) để kết quả là số float.',
   },
   {
     id: 'ch2-sum-and-average',
@@ -112,7 +112,7 @@ print(f"{s / 3:.2f}")
 ### Độ phức tạp
 - Thời gian: O(1) — đọc ba số và làm vài phép tính.
 - Bộ nhớ: O(1) — chỉ vài biến.`,
-    hint: 'Format with an f-string: f"{x:.2f}".',
+    hint: 'Định dạng bằng f-string: f"{x:.2f}".',
   },
   {
     id: 'ch2-letter-grade',
@@ -814,7 +814,7 @@ return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
 ### Độ phức tạp
 - Thời gian: O(1) — tối đa ba phép chia lấy dư.
 - Bộ nhớ: O(1).`,
-    hint: 'Test the most specific rule first: divisible by 400, then by 100, then by 4.',
+    hint: 'Kiểm tra quy tắc cụ thể nhất trước: chia hết cho 400, rồi cho 100, rồi cho 4.',
   },
   {
     id: 'ch2-triangle-type',
@@ -892,7 +892,7 @@ Trước hết kiểm tra ba số có tạo thành tam giác không (cạnh dư�
 ### Độ phức tạp
 - Thời gian: O(1) — số phép so sánh cố định.
 - Bộ nhớ: O(1).`,
-    hint: 'Check validity first (all sides positive and each pair sums to more than the third side), then test the equilateral case before the isosceles one.',
+    hint: 'Kiểm tra tính hợp lệ trước (mọi cạnh dương và tổng mỗi cặp lớn hơn cạnh còn lại), rồi xét tam giác đều trước tam giác cân.',
   },
   {
     id: 'ch2-multiplication-table',
@@ -964,7 +964,7 @@ print(f"{n} x {i} = {n * i}")
 ### Độ phức tạp
 - Thời gian: O(1) — luôn đúng 10 lần lặp.
 - Bộ nhớ: O(1).`,
-    hint: 'Loop i over range(1, 11); print() with several arguments puts one space between them.',
+    hint: 'Cho i chạy trong range(1, 11); print() với nhiều đối số sẽ đặt một dấu cách giữa chúng.',
   },
   {
     id: 'ch2-gcd-lcm',
@@ -1039,7 +1039,7 @@ Thuật toán Euclid dựa trên tính chất \`gcd(x, y) = gcd(y, x % y)\`. M�
 ### Độ phức tạp
 - Thời gian: O(log(min(a, b))) — sau mỗi hai bước Euclid, số nhỏ hơn giảm ít nhất một nửa.
 - Bộ nhớ: O(1).`,
-    hint: 'Use the simultaneous assignment x, y = y, x % y inside a while loop, and keep copies of the original a and b for the LCM.',
+    hint: 'Dùng phép gán đồng thời x, y = y, x % y trong vòng while, và giữ bản sao của a và b ban đầu để tính BCNN.',
   },
   {
     id: 'ch2-perfect-classify',
@@ -1120,7 +1120,7 @@ Constraint: \`1 <= n <= 10**8\`.`,
 ### Độ phức tạp
 - Thời gian: O(√n) — vòng \`while\` chạy khoảng √n lần.
 - Bộ nhớ: O(1).`,
-    hint: 'Start the sum at 1 (for n > 1), loop d from 2 while d * d <= n, add d and n // d for each divisor, and skip the duplicate when d == n // d.',
+    hint: 'Bắt đầu tổng bằng 1 (khi n > 1), cho d chạy từ 2 trong khi d * d <= n, mỗi ước cộng d và n // d, và bỏ qua lần trùng khi d == n // d.',
   },
   {
     id: 'ch2-star-pyramid',
@@ -1189,7 +1189,7 @@ for j in range(n - i):
 ### Độ phức tạp
 - Thời gian: O(n²) — tổng số ký tự in ra khoảng n².
 - Bộ nhớ: O(n) — chuỗi của một hàng dài tối đa \`2n - 1\` ký tự.`,
-    hint: "Row i is ' ' * (n - i) + '*' * (2 * i - 1); use + to join them, not a comma in print().",
+    hint: "Dòng i là ' ' * (n - i) + '*' * (2 * i - 1); dùng + để nối, không dùng dấu phẩy trong print().",
   },
   {
     id: 'ch2-guess-the-number',
@@ -1275,7 +1275,7 @@ Không biết trước người chơi đoán bao nhiêu lần, nên dùng \`whil
 ### Độ phức tạp
 - Thời gian: O(k) — k là số dòng đoán được đọc, mỗi dòng xử lý một lần.
 - Bộ nhớ: O(1).`,
-    hint: 'Use while True; for an out-of-range guess print the message and continue before incrementing the counter; break on the correct guess.',
+    hint: 'Dùng while True; nếu số đoán ngoài khoảng thì in thông báo rồi continue trước khi tăng biến đếm; break khi đoán đúng.',
   },
   {
     id: 'ch2-prime-factorization',
@@ -1363,7 +1363,7 @@ Thử chia lần lượt cho \`d = 2, 3, 4, ...\`. Mỗi khi \`d\` chia hết, *
 ### Độ phức tạp
 - Thời gian: O(√n) — vòng ngoài chạy tối đa khoảng √n ≈ 31 623 lần; vòng trong tổng cộng chỉ O(log n) lần.
 - Bộ nhớ: O(log n) — số phần tử của \`parts\` không vượt quá số thừa số nguyên tố.`,
-    hint: 'Work on a copy m of n; for each d while d * d <= m, divide m by d as many times as possible and count the exponent; a leftover m > 1 is a prime factor.',
+    hint: 'Làm việc trên bản sao m của n; với mỗi d trong khi d * d <= m, chia m cho d nhiều lần nhất có thể và đếm số mũ; phần dư m > 1 là một thừa số nguyên tố.',
   },
   {
     id: 'ch2-happy-numbers',
@@ -1460,6 +1460,6 @@ Ba vòng lặp lồng nhau: vòng \`for\` ngoài duyệt từng số \`n\` trong
 ### Độ phức tạp
 - Thời gian: O((b - a + 1) · L · D) — L là số lượt biến đổi (nhỏ, cỡ chục lượt), D là số chữ số (tối đa 5).
 - Bộ nhớ: O(k) — chuỗi \`line\` chứa k số hạnh phúc tìm được.`,
-    hint: 'Copy n into x and loop while x is neither 1 nor 4; inside, rebuild x as the sum of squared digits using % 10 and // 10.',
+    hint: 'Sao chép n vào x và lặp trong khi x khác 1 và khác 4; bên trong, dựng lại x là tổng bình phương các chữ số bằng % 10 và // 10.',
   },
 ]

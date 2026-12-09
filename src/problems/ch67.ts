@@ -1307,7 +1307,7 @@ print(get_senders("mbox.txt"))
                 senders.append(words[1])
     return senders
 `,
-    hint: 'Loop over the file line by line, test line.startswith("From:"), then take line.split()[1]; split() also removes the newline.',
+    hint: 'Duyệt file từng dòng, kiểm tra line.startswith("From:"), rồi lấy line.split()[1]; split() cũng bỏ ký tự xuống dòng.',
     explanation: `### Ý tưởng
 Giống ví dụ "Searching Through a File" trong slide: duyệt file từng dòng, chỉ xử lý dòng bắt đầu bằng \`From:\`, tách dòng theo khoảng trắng và lấy từ thứ hai làm địa chỉ.
 
@@ -1393,7 +1393,7 @@ if a + b > c and a + c > b and b + c > a:
 else:
     print("Not a triangle")
 `,
-    hint: 'Convert the three parts of input().split() with float(), check a + b > c, a + c > b and b + c > a, then apply Heron\'s formula with math.sqrt.',
+    hint: 'Chuyển ba phần của input().split() bằng float(), kiểm tra a + b > c, a + c > b và b + c > a, rồi áp dụng công thức Heron với math.sqrt.',
     explanation: `### Ý tưởng
 Ba số là ba cạnh của một tam giác khi mỗi cạnh nhỏ hơn hẳn tổng hai cạnh còn lại. Khi đó diện tích tính bằng công thức Heron với \`math.sqrt\`. Ba bất đẳng thức này đã kéo theo mọi cạnh đều dương (cộng hai bất đẳng thức bất kỳ ta được 2a > 0), nên không cần kiểm tra riêng số âm hay số 0.
 
@@ -1491,7 +1491,7 @@ print(repr(open("diary.txt").read()))
     with open(filename) as f:
         return len(f.readlines())
 `,
-    hint: 'Read the old content first (treat a missing file as ""), then open with mode "a" and write text + "\\n"; count lines with len(f.readlines()).',
+    hint: 'Đọc nội dung cũ trước (file không tồn tại coi như ""), rồi mở với chế độ "a" và ghi text + "\n"; đếm dòng bằng len(f.readlines()).',
     explanation: `### Ý tưởng
 Chế độ \`"a"\` ghi nối vào cuối file và tự tạo file nếu chưa có. Chỉ cần đọc nội dung cũ trước để biết dòng cuối có \`\\n\` hay chưa, rồi đếm lại số dòng sau khi ghi.
 
@@ -1608,7 +1608,7 @@ else:
         print("Average: N/A")
     print("Invalid:", invalid)
 `,
-    hint: 'Use try/except FileNotFoundError around open(); inside the loop wrap float(piece) in its own try/except ValueError to count invalid pieces.',
+    hint: 'Dùng try/except FileNotFoundError quanh open(); trong vòng lặp bọc float(piece) trong try/except ValueError riêng để đếm các phần không hợp lệ.',
     explanation: `### Ý tưởng
 Theo mẫu "Bad File Names" trong slide: hỏi tên file, mở trong \`try\`, báo lỗi nếu không mở được. Mỗi mảnh văn bản được thử chuyển bằng \`float()\`; nếu ném \`ValueError\` thì mảnh đó không hợp lệ.
 
@@ -1722,7 +1722,7 @@ print(sorted(cfg))                 # ['debug', 'host', 'port', 'title']
         config[key] = value
     return config
 `,
-    hint: 'Strip each line, skip blank/comment/no-"=" lines, then line.split("=", 1) splits only at the first "="; convert with int() when value.isdigit().',
+    hint: 'Strip từng dòng, bỏ qua dòng trống/chú thích/không có "=", rồi line.split("=", 1) chỉ tách tại dấu "=" đầu tiên; chuyển bằng int() khi value.isdigit().',
     explanation: `### Ý tưởng
 Xử lý từng dòng theo đúng thứ tự các quy tắc: xoá khoảng trắng hai đầu, bỏ dòng trống/chú thích/không có \`=\`, tách tại dấu \`=\` đầu tiên, đổi giá trị toàn chữ số sang \`int\`, rồi gán vào dict (gán lại thì giá trị sau đè giá trị trước).
 
@@ -1838,7 +1838,7 @@ def make_teams(filename, k, seed):
             out.write(line + "\\n")
     return teams
 `,
-    hint: 'Collect the stripped non-empty names, call random.seed(seed) right before random.shuffle(names), then teams[i % k].append(name); build each output line with ", ".join(team).',
+    hint: 'Gom các tên đã strip và không rỗng, gọi random.seed(seed) ngay trước random.shuffle(names), rồi teams[i % k].append(name); dựng mỗi dòng xuất bằng ", ".join(team).',
     explanation: `### Ý tưởng
 Kết quả ngẫu nhiên nhưng lặp lại được nhờ \`random.seed\`. Điều kiện để ra đúng đáp án là gọi \`seed\` rồi \`shuffle\` đúng một lần trên danh sách tên theo thứ tự file, sau đó chia như chia bài: người thứ \`i\` vào đội \`i % k\`.
 
@@ -2031,7 +2031,7 @@ def process(accounts_file, trans_file, out_file):
             out.write(acc + "," + str(balance) + "\\n")
     return rejected
 `,
-    hint: 'Split the work into small functions: read the balances into a dict, validate and apply one line (return True/False), then loop with enumerate(f, 1) and finally write the dict back in order.',
+    hint: 'Chia thành các hàm nhỏ: đọc số dư vào dict, kiểm tra và áp dụng một dòng (trả về True/False), rồi lặp với enumerate(f, 1) và cuối cùng ghi dict trở lại theo thứ tự.',
     explanation: `### Ý tưởng
 Giữ số dư trong một dict \`id -> balance\` (dict giữ thứ tự chèn nên ghi ra đúng thứ tự file gốc). Mỗi dòng giao dịch được kiểm tra hết điều kiện **trước** khi thay đổi số dư; hàm \`apply_transaction\` trả về \`True\`/\`False\` để vòng lặp chính biết dòng nào bị từ chối.
 
@@ -2176,7 +2176,7 @@ def build_index(src, dst):
             out.write(word + ": " + ", ".join(str(n) for n in numbers) + "\\n")
     return len(index)
 `,
-    hint: 'Map each word to a set of line numbers (a set removes repeats on the same line); write sorted(index) and sorted(numbers), joining with ", ".',
+    hint: 'Ánh xạ mỗi từ tới một set số dòng (set loại bỏ lặp trong cùng dòng); ghi sorted(index) và sorted(numbers), nối bằng ", ".',
     explanation: `### Ý tưởng
 Xây dict \`từ -> tập số dòng\`. Dùng \`set\` để một từ xuất hiện nhiều lần trên cùng dòng chỉ được ghi số dòng một lần. Cuối cùng sắp xếp các từ và các số dòng rồi ghi ra file.
 

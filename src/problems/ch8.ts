@@ -1381,7 +1381,7 @@ def set_celsius(self, value):
 ### Độ phức tạp
 - Thời gian: O(1) cho mọi phương thức.
 - Bộ nhớ: O(1) cho mỗi đối tượng.`,
-    hint: 'Let __init__ call set_celsius so the absolute-zero check is written only once, and raise before assigning so a bad value never replaces the old one.',
+    hint: 'Cho __init__ gọi set_celsius để kiểm tra độ không tuyệt đối chỉ viết một lần, và raise trước khi gán để giá trị sai không bao giờ thay thế giá trị cũ.',
   },
   {
     id: 'ch8-safe-divide',
@@ -1460,7 +1460,7 @@ print(safe_divide(1, 0))
 ### Độ phức tạp
 - Thời gian: O(1).
 - Bộ nhớ: O(1).`,
-    hint: 'Put only the division in try, one except per error type, return the result in else, and print("Done") in finally: finally runs even after a return.',
+    hint: 'Chỉ đặt phép chia trong try, mỗi loại lỗi một except, return kết quả trong else, và print("Done") trong finally: finally chạy cả sau return.',
   },
   {
     id: 'ch8-person-student',
@@ -1572,7 +1572,7 @@ class Student(Person):
 ### Độ phức tạp
 - Thời gian: O(1) cho mọi phương thức.
 - Bộ nhớ: O(1) cho mỗi đối tượng.`,
-    hint: 'In Student.__init__ call super().__init__(name, age) before setting self.major; in Student.__str__ return super().__str__() + " - " + self.major.',
+    hint: 'Trong Student.__init__ gọi super().__init__(name, age) trước khi gán self.major; trong Student.__str__ trả về super().__str__() + " - " + self.major.',
   },
   {
     id: 'ch8-inventory',
@@ -1696,7 +1696,7 @@ Lưu kho trong một dict \`self.items\` ánh xạ **tên → [số lượng, đ
 ### Độ phức tạp
 - Thời gian: \`add_item\`, \`remove_item\`, \`quantity\` O(1); \`total_value\` O(n); \`report\` O(n log n) do sắp xếp.
 - Bộ nhớ: O(n) với n mặt hàng.`,
-    hint: 'Store a dict name -> [qty, price]. Check the error conditions in the given order before changing anything; report() loops over sorted(self.items) and prints with "%s: %d x %.2f".',
+    hint: 'Lưu dict name -> [qty, price]. Kiểm tra các điều kiện lỗi theo đúng thứ tự đề cho trước khi thay đổi gì; report() duyệt sorted(self.items) và in bằng "%s: %d x %.2f".',
   },
   {
     id: 'ch8-validate-records',
@@ -1833,7 +1833,7 @@ class InvalidAgeError(ValidationError):
 ### Độ phức tạp
 - Thời gian: O(L) cho mỗi dòng độ dài L; \`load_people\` O(tổng độ dài các dòng).
 - Bộ nhớ: O(k) cho list k bản ghi hợp lệ.`,
-    hint: 'Make both new classes inherit from ValidationError. In InvalidAgeError.__init__ call super().__init__("invalid age: " + str(value)) and keep self.value. Convert int() failures with except ValueError: raise InvalidAgeError(age_text).',
+    hint: 'Cho cả hai lớp mới kế thừa ValidationError. Trong InvalidAgeError.__init__ gọi super().__init__("invalid age: " + str(value)) và giữ self.value. Chuyển lỗi int() bằng except ValueError: raise InvalidAgeError(age_text).',
   },
   {
     id: 'ch8-duration',
@@ -1931,7 +1931,7 @@ print("%d:%02d:%02d" % (1, 2, 3))   # 1:02:03
 ### Độ phức tạp
 - Thời gian: O(1) cho mỗi phép toán; sắp xếp n khoảng thời gian là O(n log n).
 - Bộ nhớ: O(1) cho mỗi đối tượng.`,
-    hint: 'Store one number, the total seconds, and convert back with // and % only in __str__. Defining __eq__ and __lt__ is enough for ==, !=, <, >, sorted(), min() and max().',
+    hint: 'Lưu một số duy nhất là tổng số giây, và chỉ đổi ngược bằng // và % trong __str__. Định nghĩa __eq__ và __lt__ là đủ cho ==, !=, <, >, sorted(), min() và max().',
   },
   {
     id: 'ch8-course',
@@ -2060,7 +2060,7 @@ Một lớp học phần cần hai cấu trúc: list \`self.students\` (ai đang
 ### Độ phức tạp
 - Thời gian: \`enroll\`, \`drop\`, \`set_grade\` O(n) do tìm trong list; \`average\` O(n); \`ranking\` O(n log n).
 - Bộ nhớ: O(n) với n sinh viên.`,
-    hint: 'Keep self.students (a list) and self.grades (a dict) in __init__, and remove from both in drop(). sorted(..., key=lambda p: (-p[1], p[0])) gives grade descending, then id ascending.',
+    hint: 'Giữ self.students (list) và self.grades (dict) trong __init__, và xoá khỏi cả hai trong drop(). sorted(..., key=lambda p: (-p[1], p[0])) cho điểm giảm dần, rồi id tăng dần.',
   },
   {
     id: 'ch8-vehicle-rental',
@@ -2298,7 +2298,7 @@ Lớp trừu tượng \`Vehicle\` giữ phần chung (biển số, giá thuê, t
 ### Độ phức tạp
 - Thời gian: \`add\`, \`rent\`, \`give_back\` O(1) nhờ dict; \`available\` O(n log n) do sắp xếp.
 - Bộ nhớ: O(n) với n xe trong cửa hàng.`,
-    hint: 'Call super().__init__(plate, daily_rate) first in Car and Truck; Motorbike can reuse the inherited __init__. In rent(), compute the cost before marking the vehicle rented, and keep the running total in an attribute not named revenue.',
+    hint: 'Gọi super().__init__(plate, daily_rate) trước trong Car và Truck; Motorbike có thể dùng lại __init__ được kế thừa. Trong rent(), tính chi phí trước khi đánh dấu xe đã thuê, và giữ tổng doanh thu trong một thuộc tính không đặt tên là revenue.',
   },
   {
     id: 'ch8-file-system',
@@ -2499,6 +2499,6 @@ def size(self):
 ### Độ phức tạp
 - Thời gian: \`size\`, \`count_files\` O(n) với n node trong cây con; \`show\` O(n log n) do sắp xếp con ở mỗi thư mục; \`find\` O(n · d + k log k) với d là độ sâu (ghép chuỗi đường dẫn) và k kết quả.
 - Bộ nhớ: O(d) cho ngăn xếp đệ quy, cộng O(k) cho danh sách kết quả.`,
-    hint: 'Store the file size in an attribute with another name (e.g. self.file_size) so it does not hide the size() method. Folder.size() just sums child.size(); find() calls child.find(name) on sub-folders and prefixes self.name + "/".',
+    hint: 'Lưu kích thước file trong thuộc tính có tên khác (ví dụ self.file_size) để không che phương thức size(). Folder.size() chỉ cộng child.size(); find() gọi child.find(name) trên thư mục con và thêm tiền tố self.name + "/".',
   },
 ]

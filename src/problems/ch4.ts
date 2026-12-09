@@ -876,7 +876,7 @@ Biến mọi dấu gạch nối thành dấu cách, khi đó \`split()\` không 
 
 - Thời gian: O(n), \`replace\` và \`split\` đều duyệt chuỗi một lần.
 - Bộ nhớ: O(n) cho chuỗi sau khi thay thế và danh sách từ.`,
-    hint: 'Replace every "-" with a space, then split() with no argument; take word[0].upper() of each word.',
+    hint: 'Thay mọi "-" bằng dấu cách, rồi split() không đối số; lấy word[0].upper() của từng từ.',
   },
   {
     id: 'ch4-char-stats',
@@ -971,7 +971,7 @@ print(f"Other: {other}")
 
 - Thời gian: O(n), mỗi ký tự được kiểm tra một lần.
 - Bộ nhớ: O(n) cho dòng vừa đọc; các biến đếm là O(1).`,
-    hint: 'Use one if / elif / elif / else chain per character so each character lands in exactly one group.',
+    hint: 'Dùng một chuỗi if / elif / elif / else cho mỗi ký tự để mỗi ký tự rơi vào đúng một nhóm.',
   },
   {
     id: 'ch4-mask-secret',
@@ -1034,7 +1034,7 @@ Kết quả gồm hai phần: \`len(s) - 4\` dấu \`#\`, rồi 4 ký tự cuố
 
 - Thời gian: O(n) để tạo chuỗi kết quả độ dài n.
 - Bộ nhớ: O(n) cho chuỗi kết quả.`,
-    hint: 'Combine "#" * (len(s) - 4) with the slice s[-4:]; a negative repeat count gives an empty string.',
+    hint: 'Kết hợp "#" * (len(s) - 4) với lát cắt s[-4:]; số lần lặp âm cho ra chuỗi rỗng.',
   },
   {
     id: 'ch4-caesar-cipher',
@@ -1116,7 +1116,7 @@ print(caesar("Khoor, Zruog!", -3))   # Hello, World!
 
 - Thời gian: O(n), mỗi ký tự xử lý trong thời gian hằng.
 - Bộ nhớ: O(n) cho chuỗi kết quả.`,
-    hint: 'For a lower-case letter: chr((ord(ch) - ord("a") + shift) % 26 + ord("a")); do the same with "A" for upper case.',
+    hint: 'Với chữ thường: chr((ord(ch) - ord("a") + shift) % 26 + ord("a")); làm tương tự với "A" cho chữ hoa.',
   },
   {
     id: 'ch4-password-check',
@@ -1210,7 +1210,7 @@ any(ch.isdigit() for ch in "abc1")   # True
 
 - Thời gian: O(n), có năm lần duyệt chuỗi (mỗi lần tối đa n ký tự), mỗi phép \`in "!@#$%^&*"\` là hằng số.
 - Bộ nhớ: O(1) ngoài danh sách thông báo (tối đa 6 phần tử).`,
-    hint: 'Use six independent if statements (not elif), collect messages in a list, and use any(...) to ask "is there at least one ...".',
+    hint: 'Dùng sáu câu lệnh if độc lập (không dùng elif), gom các thông báo vào một list, và dùng any(...) để hỏi "có ít nhất một ...".',
   },
   {
     id: 'ch4-camel-snake',
@@ -1303,7 +1303,7 @@ def snake_to_camel(name):
 
 - Thời gian: O(n) cho mỗi hàm (một lần duyệt / một lần \`split\`).
 - Bộ nhớ: O(n) cho chuỗi kết quả và danh sách mảnh.`,
-    hint: 'camel_to_snake: loop with enumerate and add "_" before an upper-case letter unless i == 0. snake_to_camel: split("_"), drop empty pieces, then piece[0].upper() + piece[1:].',
+    hint: 'camel_to_snake: lặp với enumerate và thêm "_" trước chữ hoa trừ khi i == 0. snake_to_camel: split("_"), bỏ các phần rỗng, rồi piece[0].upper() + piece[1:].',
   },
   {
     id: 'ch4-valid-ipv4',
@@ -1383,7 +1383,7 @@ Tách chuỗi tại dấu chấm và kiểm tra từng điều kiện theo thứ
 
 - Thời gian: O(n), \`split\` và các kiểm tra đều tuyến tính theo độ dài chuỗi.
 - Bộ nhớ: O(n) cho danh sách các phần.`,
-    hint: 'Split at ".", require exactly 4 parts, and for each part check isdigit() before calling int(); reject a part longer than 1 that starts with "0".',
+    hint: 'Tách tại ".", yêu cầu đúng 4 phần, và với mỗi phần kiểm tra isdigit() trước khi gọi int(); loại phần dài hơn 1 ký tự mà bắt đầu bằng "0".',
   },
   {
     id: 'ch4-justify',
@@ -1500,7 +1500,7 @@ Làm hai việc cho từng dòng: **chọn từ** (tham lam: thêm từ chừng 
 
 - Thời gian: O(N) với N là tổng độ dài văn bản: mỗi từ được chọn đúng một lần và mỗi ký tự của kết quả được tạo một lần.
 - Bộ nhớ: O(N) cho danh sách từ và các dòng kết quả.`,
-    hint: 'Build one line at a time: grow it greedily while length + 1 + len(next word) <= width, then give each gap spaces // gaps spaces plus one extra for the first spaces % gaps gaps.',
+    hint: 'Dựng từng dòng một: nối thêm từ theo kiểu tham lam khi length + 1 + len(từ kế) <= width, rồi mỗi khoảng trống nhận spaces // gaps dấu cách, cộng thêm một cho spaces % gaps khoảng trống đầu tiên.',
   },
   {
     id: 'ch4-align-table',
@@ -1622,6 +1622,6 @@ Không thể in ngay khi đọc, vì độ rộng mỗi cột phụ thuộc vào
 
 - Thời gian: O(T), T là tổng số ký tự của bảng: mỗi ô được tách, đo và in một số lần cố định.
 - Bộ nhớ: O(T) vì phải lưu toàn bộ bảng trước khi in.`,
-    hint: 'Read every row first (split(",") then strip() each field), compute each column width with max(len(...)), then print using ljust/rjust and " | ".join(...).',
+    hint: 'Đọc hết các hàng trước (split(",") rồi strip() từng trường), tính độ rộng mỗi cột bằng max(len(...)), rồi in bằng ljust/rjust và " | ".join(...).',
   },
 ]
