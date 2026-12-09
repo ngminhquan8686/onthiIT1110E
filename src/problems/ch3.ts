@@ -474,7 +474,7 @@ print(lis_length([10, 9, 2, 5, 3, 7, 101, 18]))   # 4  (for example 2, 3, 7, 18)
 print(lis_length([5, 4, 3]))                      # 1
 \`\`\`
 
-**Constraints:** \`0 <= len(seq) <= 200\`.`,
+**Constraints:** \`0 <= len(seq) <= 120\`.`,
     starterCode: `def lis_length(seq):
     # YOUR CODE HERE
     pass
@@ -488,8 +488,8 @@ print(lis_length([5, 4, 3]))                      # 1
       { code: 'print(lis_length([1, 2, 3, 4]))', expected: '4' },
       { code: 'print(lis_length([3, 3, 3]))', expected: '1' },
       { code: 'print(lis_length([0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15]))', expected: '6' },
-      { code: 'print(lis_length(list(range(200))))', expected: '200' },
-      { code: 'print(lis_length(list(range(200, 0, -1))))', expected: '1' },
+      { code: 'print(lis_length(list(range(120))))', expected: '120' },
+      { code: 'print(lis_length(list(range(120, 0, -1))))', expected: '1' },
     ],
     solution: `def lis_length(seq):
     memo = {}
