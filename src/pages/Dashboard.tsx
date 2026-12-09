@@ -3,20 +3,13 @@ import { Link } from 'react-router-dom'
 import { CHAPTERS } from '../problems/chapters'
 import { getProblem } from '../problems'
 import { useProgress } from '../store/progress'
-import { getActiveExam, getHistory, isExpired, remainingMs, type ExamSession } from '../exam/session'
+import { getActiveExam, getHistory, isExpired, remainingMs } from '../exam/session'
+import { examTotals, formatClock, scoreLabel, shouldAutoSubmit } from '../exam/examView'
 import { Card } from '../components/ui/Card'
 import { ChapterCard } from './ChapterCard'
 import { buttonClass } from '../components/ui/Button'
 import './pages.css'
 
-function mmss(ms: number): string {
-  const s = Math.ceil(ms / 1000)
-  return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
-}
-
-function totalScore(s: ExamSession): number {
-  return Object.values(s.results ?? {}).reduce((a, r) => a + r.score, 0)
-}
 
 function fmtDate(ts: number): string {
   return new Date(ts).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
@@ -32,6 +25,7 @@ export default function Dashboard() {
 
   const active = getActiveExam()
   const running = active && !isExpired(active, now) ? active : null
+  const expiredUnsubmitted = shouldAutoSubmit(active, now)
   const last = lastOpened ? getProblem(lastOpened) : undefined
   const recent = getHistory()
     .filter((h) => h.submittedAt !== undefined)
@@ -56,8 +50,13 @@ export default function Dashboard() {
                 : '5 câu theo cấu trúc đề thi thật, chấm tự động ngay trong trình duyệt.'}
             </p>
             <Link to="/thi" className={buttonClass('primary', 'lg')}>
-              {running ? `Tiếp tục bài thi · còn ${mmss(remainingMs(running, now))}` : 'Thi thử 90 phút'}
+              {running ? `Tiếp tục bài thi · còn ${formatClock(remainingMs(running, now))}` : 'Thi thử 90 phút'}
             </Link>
+            {expiredUnsubmitted && (
+              <p className="hero-card__note" role="status">
+                <Link to="/thi">Bài thi trước đã hết giờ — mở để chấm điểm</Link>
+              </p>
+            )}
           </Card>
           <Card className="hero-card">
             <h2>Làm tiếp</h2>
@@ -104,7 +103,7 @@ export default function Dashboard() {
                     <li key={h.id}>
                       <Link to={`/thi/ket-qua/${h.id}`} className="history-row" style={{ textDecoration: 'none', color: 'inherit' }}>
                         <span className="history-row__date">{fmtDate(h.submittedAt!)}</span>
-                        <span className="history-row__score">{totalScore(h).toFixed(2).replace(/\.?0+$/, '')}/10</span>
+                        <span className="history-row__score">{scoreLabel(examTotals(h).score, h.problemIds.length)}</span>
                       </Link>
                     </li>
                   ))}
