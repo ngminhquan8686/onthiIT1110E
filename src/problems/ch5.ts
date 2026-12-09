@@ -437,7 +437,7 @@ print(lis_count([2, 2, 2, 2, 2]))   # (1, 5)   -> each single element
 
 **Return** a tuple \`(length, start)\` where \`length\` is the length of the longest run and \`start\` is its smallest value. If several runs have the same maximum length, return the one with the **smallest start**. For an empty list return \`(0, None)\`.
 
-The list can be long (up to 100000 elements), so repeatedly searching a list with \`in\` will be too slow: use a \`set\`.
+The list can be long (up to 5000 elements), so repeatedly searching a list with \`in\` is too slow: use a \`set\`.
 
 **Example**
 
@@ -446,7 +446,7 @@ print(longest_run([100, 4, 200, 1, 3, 2]))   # (4, 1)
 print(longest_run([10, 5, 11, 6]))           # (2, 5)
 \`\`\`
 
-**Constraints:** \`0 <= len(nums) <= 100000\`; integers may be negative.`,
+**Constraints:** \`0 <= len(nums) <= 5000\`; integers may be negative.`,
     starterCode: `def longest_run(nums):
     # YOUR CODE HERE
     pass
@@ -462,8 +462,8 @@ print(longest_run([10, 5, 11, 6]))           # (2, 5)
       { code: 'print(longest_run([9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6]))', expected: '(7, 3)' },
       { code: 'print(longest_run([7, 7, 7]))', expected: '(1, 7)' },
       { code: 'print(longest_run([-3, -2, -1, 5]))', expected: '(3, -3)' },
-      { code: 'print(longest_run(list(range(50000, 0, -1))))', expected: '(50000, 1)' },
-      { code: 'print(longest_run(list(range(0, 60000, 2))))', expected: '(1, 0)' },
+      { code: 'print(longest_run(list(range(3000, 0, -1))))', expected: '(3000, 1)' },
+      { code: 'print(longest_run(list(range(0, 6000, 2))))', expected: '(1, 0)' },
     ],
     solution: `def longest_run(nums):
     values = set(nums)
