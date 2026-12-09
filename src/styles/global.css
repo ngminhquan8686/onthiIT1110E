@@ -24,7 +24,11 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  /* vở ô ly: a faint dotted grid behind every page */
+  background-image: radial-gradient(var(--ground-dot) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  background-position: -12px -12px;
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
@@ -255,6 +259,26 @@ textarea {
   .page {
     padding: var(--space-6) var(--space-4) var(--space-12);
   }
+}
+
+/* ---------- Entrance ----------
+   .rise children arrive with a short lift. Set --i on each child for a 40ms stagger.
+   Content is fully present in the DOM; only the transform/opacity animate. */
+.rise {
+  animation: rise var(--dur-enter) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* pixel-art layer: crisp squares, never smoothed */
+.pixel {
+  shape-rendering: crispEdges;
+  image-rendering: pixelated;
 }
 
 @media (prefers-reduced-motion: reduce) {

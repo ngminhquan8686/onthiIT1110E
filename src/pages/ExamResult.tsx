@@ -8,6 +8,9 @@ import { buildRows, summarize } from '../components/testRows'
 import { Badge } from '../components/ui/Badge'
 import { Card } from '../components/ui/Card'
 import { buttonClass } from '../components/ui/Button'
+import { ProgressRing } from '../components/ui/ProgressRing'
+import { SolutionView } from '../components/SolutionView'
+import { CodeBlock } from '../components/CodeBlock'
 import './pages.css'
 import './exam.css'
 
@@ -68,9 +71,18 @@ function ResultView({ exam }: { exam: ExamSession }) {
 
       <div className="stack">
         <Card className="exam-total">
-          <div>
-            <span className="exam-total__label">Tổng điểm</span>
-            <span className="exam-total__score">{scoreLabel(t.score, t.questionCount)}</span>
+          <div className="exam-total__head">
+            <ProgressRing
+              value={t.questionCount ? t.score / (t.questionCount * POINTS_PER_QUESTION) : 0}
+              size={88}
+              stroke={8}
+              label={`Tổng điểm ${scoreLabel(t.score, t.questionCount)}`}
+              tone={t.questionCount && t.score === t.questionCount * POINTS_PER_QUESTION ? 'success' : 'accent'}
+            />
+            <div>
+              <span className="exam-total__label">Tổng điểm</span>
+              <span className="exam-total__score">{scoreLabel(t.score, t.questionCount)}</span>
+            </div>
           </div>
           <p className="exam-total__meta">
             {t.questionCount} câu · qua {t.passed}/{t.total} test
@@ -154,15 +166,13 @@ function QuestionBlock({
           </div>
           <details className="exam-q__code">
             <summary>Code bạn đã nộp</summary>
-            <pre>
-              <code>{submitted}</code>
-            </pre>
+            <CodeBlock code={submitted} label="Bài làm của bạn" />
           </details>
-          <details className="exam-q__code">
-            <summary>Lời giải mẫu</summary>
-            <pre>
-              <code>{p.solution}</code>
-            </pre>
+          <details className="exam-q__code exam-q__solution">
+            <summary>Lời giải chi tiết</summary>
+            <div className="exam-q__solution-body">
+              <SolutionView problem={p} />
+            </div>
           </details>
         </>
       )}

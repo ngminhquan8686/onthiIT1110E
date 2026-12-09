@@ -3,8 +3,9 @@
 Web chạy trên máy (local) để ôn thi cuối kỳ học phần **IT1110E – Nhập môn lập trình (Python)**:
 
 - **Tổng quan**: tiến độ theo chuyên đề, làm tiếp bài đang dở, điểm các lần thi gần nhất.
+- **Lộ trình** (`/lo-trinh`): ngọn núi pixel — trại gốc, sáu trại cho sáu chuyên đề, đỉnh là đề thi thử; chú rắn python đứng ở chặng bạn đang học và bò theo đường mòn khi cuộn trang.
 - **Chuyên đề**: 6 chuyên đề theo slide bài giảng (Ch 2, 3, 4, 5, 6–7, 8), mỗi chuyên đề có bản tóm tắt lý thuyết và danh sách bài.
-- **Giải bài** kiểu LeetCode: đề bên trái, trình soạn thảo + kết quả test bên phải. *Chạy thử* chạy test mẫu, *Nộp bài* chạy thêm test ẩn. Python chạy ngay trong trình duyệt bằng [Pyodide](https://pyodide.org) trong một Web Worker (vòng lặp vô hạn bị dừng sau 5 giây, không treo tab).
+- **Giải bài** kiểu LeetCode: đề bên trái, trình soạn thảo + kết quả test bên phải. *Chạy thử* chạy test mẫu, *Nộp bài* chạy thêm test ẩn. Sau lần nộp đầu tiên (đúng hay sai), tab **Lời giải chi tiết** mở: ý tưởng, từng bước, lỗi hay gặp, độ phức tạp và lời giải mẫu có nút sao chép. Python chạy ngay trong trình duyệt bằng [Pyodide](https://pyodide.org) trong một Web Worker (vòng lặp vô hạn bị dừng sau 5 giây, không treo tab).
 - **Thi thử** 90 phút, 5 câu theo cấu trúc đề thật, tự lưu code và đồng hồ khi tải lại trang, chấm bằng toàn bộ test khi nộp; xem **kết quả** từng câu và **lịch sử** các lần thi.
 - Ngân hàng 67 bài. Đề bài viết bằng tiếng Anh như đề của trường; giao diện bằng tiếng Việt.
 

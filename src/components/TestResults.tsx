@@ -4,6 +4,8 @@ import { Badge } from './ui/Badge'
 import type { DiffLine, HiddenRow, ResultRow, RowStatus, SampleRow } from './testRows'
 import { verdictLabel } from './testRows'
 import { TEST_TIME_LIMIT_MS } from '../runner/client'
+import { PixelBurst } from './Celebration'
+import { PixelArt, STAR_SPRITE } from './PixelArt'
 import './workspace.css'
 
 function tone(s: RowStatus): BadgeTone {
@@ -165,9 +167,24 @@ type Props = {
   error?: string | null
   /** Shown when nothing has been run yet. */
   emptyHint: ReactNode
+  /** Call-to-action shown under the verdict once a run has finished (e.g. open the detailed solution). */
+  cta?: ReactNode
+  /** Change this number to play the "all tests passed" burst once. */
+  celebrateKey?: number
 }
 
-export function TestResults({ kind, rows, running, summary, error, emptyHint }: Props) {
+/** One square per test, coloured by status. Decorative: the headline carries the numbers. */
+function TestStrip({ rows }: { rows: ResultRow[] }) {
+  return (
+    <span className="test-strip" aria-hidden="true">
+      {rows.map((r) => (
+        <span key={r.key} className={`test-strip__px test-strip__px--${r.status}`} />
+      ))}
+    </span>
+  )
+}
+
+export function TestResults({ kind, rows, running, summary, error, emptyHint, cta, celebrateKey }: Props) {
   let headline: ReactNode = null
   if (summary && kind) {
     const what = kind === 'run' ? 'test mẫu' : 'test'
@@ -201,8 +218,20 @@ export function TestResults({ kind, rows, running, summary, error, emptyHint }: 
           <span className="panel-bar__meta">{kind === 'run' ? 'Chạy thử · test mẫu' : 'Nộp bài · mẫu + ẩn'}</span>
         )}
         {headline}
+        {kind && rows.length > 0 && <TestStrip rows={rows} />}
       </header>
       <div className="results__body">
+        {celebrateKey ? <PixelBurst key={celebrateKey} /> : null}
+        {kind === 'submit' && !running && !error && summary?.allPassed && (
+          <div className="results__win" role="presentation">
+            <PixelArt sprite={STAR_SPRITE} palette={{ '#': 'var(--color-mark)' }} px={4} className="results__win-star" />
+            <div>
+              <p className="results__win-title">Chấp nhận! Qua hết {summary.total} test.</p>
+              <p className="results__win-sub">Bài này đã được tính là đã giải.</p>
+            </div>
+          </div>
+        )}
+        {cta && !running && kind && <div className="results__cta">{cta}</div>}
         {error && (
           <div className="results__error" role="alert">
             {error}

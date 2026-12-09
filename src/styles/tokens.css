@@ -51,8 +51,10 @@
   --radius-xs: 4px; /* inline code, kbd, nav mark */
   --radius-sm: 6px;
   --radius-md: 8px;
-  --radius-lg: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px; /* hero / feature panels */
   --radius-pill: 999px;
+  --pixel: 4px; /* one "pixel" of the pixel-art layer (icons, sprites, step dots) */
   --border-width: 1px;
 
   /* ---------- Layout ---------- */
@@ -66,6 +68,8 @@
   --dur-fast: 120ms;
   --dur-base: 180ms;
   --dur-slow: 240ms;
+  --dur-enter: 420ms; /* page entrance, card swap on the path */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* small overshoot: pops, checkmarks */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-out: arriving */
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* leaving */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -151,6 +155,35 @@
   --syntax-variable: #1b2a22;
   --syntax-invalid: #b42318;
 
+  /* ---------- Chapter hues (camp flags, chapter tiles) ----------
+     Each chapter owns a hue; *-ink is the strong fill (icons, bars, ≥3:1 on surface),
+     *-soft the tile ground. Text on soft always uses --color-text. */
+  --ch2-ink: #0b6b6b;
+  --ch2-soft: #d9efec;
+  --ch3-ink: #6a3fb5;
+  --ch3-soft: #ece4f8;
+  --ch4-ink: #b4530b;
+  --ch4-soft: #fbe8d6;
+  --ch5-ink: #1f5fb4;
+  --ch5-soft: #dfeafa;
+  --ch67-ink: #2f7a2a;
+  --ch67-soft: #e1f1dc;
+  --ch8-ink: #b42356;
+  --ch8-soft: #f9e0e9;
+
+  /* page ground texture: a faint dotted grid (vở ô ly) */
+  --ground-dot: rgb(18 52 63 / 0.075);
+
+  /* tactile press edge on solid buttons (inset, not an offset block shadow) */
+  --press-edge: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+
+  /* hero panel (dashboard) — teal ink, same in both themes for continuity with the shell */
+  --hero-bg: #12343f;
+  --hero-bg-2: #0e2a33;
+  --hero-text: #eef6f4;
+  --hero-muted: #b9cfcc;
+  --hero-border: rgb(255 255 255 / 0.12);
+
   /* exam timer */
   --color-timer: var(--color-text);
   --color-timer-warning: var(--color-danger-text);
@@ -233,6 +266,64 @@
   --syntax-punctuation: #a9b8b0;
   --syntax-variable: #dbe7df;
   --syntax-invalid: #f0857c;
+
+  --ch2-ink: #4cc0b8;
+  --ch2-soft: #12312f;
+  --ch3-ink: #b597f0;
+  --ch3-soft: #261d3d;
+  --ch4-ink: #f0a45c;
+  --ch4-soft: #35230f;
+  --ch5-ink: #79aef2;
+  --ch5-soft: #142640;
+  --ch67-ink: #7fcf78;
+  --ch67-soft: #16301a;
+  --ch8-ink: #f08aae;
+  --ch8-soft: #3a1626;
+
+  --ground-dot: rgb(226 236 234 / 0.05);
+  --press-edge: inset 0 -2px 0 rgb(0 0 0 / 0.28);
+
+  --hero-bg: #10303a;
+  --hero-bg-2: #0b222a;
+  --hero-text: #eef6f4;
+  --hero-muted: #a9c2c0;
+  --hero-border: rgb(255 255 255 / 0.1);
+}
+
+/* ---------- The climb (Lộ trình) scene — night-styled in both themes ----------
+   Drawn as pixel rects; these colours never switch with the theme. Text that sits
+   directly on the scene uses --scene-text on --scene-label (≥7:1). */
+:root {
+  --scene-sky-0: #0a0e24; /* zenith */
+  --scene-sky-1: #11163a;
+  --scene-sky-2: #1c1f4d;
+  --scene-sky-3: #2f2a62;
+  --scene-sky-4: #4a3470;
+  --scene-sky-5: #7a4378;
+  --scene-sky-6: #b65a6e;
+  --scene-sky-7: #e08a63; /* dusk at the foot of the mountain */
+  --scene-star: #f4f1ff;
+  --scene-moon: #f6efc8;
+  --scene-far: #2a2f63;
+  --scene-far-shade: #232755;
+  --scene-forest: #1f4a3c;
+  --scene-forest-shade: #173a30;
+  --scene-forest-hi: #2d6249;
+  --scene-rock: #3d4568;
+  --scene-rock-shade: #30365a;
+  --scene-rock-hi: #545d8a;
+  --scene-rim: #a3acd8; /* moonlit edge of the flank */
+  --scene-snow: #dfe6f5;
+  --scene-snow-shade: #b5c0dc;
+  --scene-tree: #12352b;
+  --scene-tree-hi: #2c6a4f;
+  --scene-trail: #e8dcc0;
+  --scene-trail-done: #f2c230; /* the yellow mark: how far you have climbed */
+  --scene-trail-shadow: rgb(0 0 0 / 0.35);
+  --scene-label: rgb(8 11 30 / 0.86);
+  --scene-text: #f3f1ff;
+  --scene-muted: #c4c3e0;
+  --scene-cloud: #8e7fb0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -240,5 +331,6 @@
     --dur-fast: 0ms;
     --dur-base: 0ms;
     --dur-slow: 0ms;
+    --dur-enter: 0ms;
   }
 }

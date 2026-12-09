@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ErrorBoundary } from './ErrorBoundary'
 import { ThemeToggle } from './ThemeToggle'
+import { MOUNTAIN_SPRITE, PixelArt } from './PixelArt'
 import './AppShell.css'
 
-type NavItem = { to: string; label: string; match: (path: string) => boolean }
+type NavItem = { to: string; label: string; match: (path: string) => boolean; feature?: boolean }
 
 const NAV: NavItem[] = [
   { to: '/', label: 'Tổng quan', match: (p) => p === '/' },
+  { to: '/lo-trinh', label: 'Lộ trình', match: (p) => p.startsWith('/lo-trinh'), feature: true },
   { to: '/chuong', label: 'Chuyên đề', match: (p) => p.startsWith('/chuong') || p.startsWith('/bai') },
   { to: '/thi', label: 'Thi thử', match: (p) => p.startsWith('/thi') },
   { to: '/lich-su', label: 'Lịch sử', match: (p) => p.startsWith('/lich-su') },
@@ -49,9 +51,16 @@ export function AppShell() {
                   <li key={item.to}>
                     <Link
                       to={item.to}
-                      className={active ? 'mainnav__link is-active' : 'mainnav__link'}
+                      className={['mainnav__link', active && 'is-active', item.feature && 'mainnav__link--feature']
+                        .filter(Boolean)
+                        .join(' ')}
                       aria-current={active ? 'page' : undefined}
                     >
+                      {item.feature && (
+                        <span className="mainnav__icon" aria-hidden="true">
+                          <PixelArt sprite={MOUNTAIN_SPRITE} palette={{ '#': 'currentColor', '+': 'var(--color-mark)' }} px={1.5} />
+                        </span>
+                      )}
                       {item.label}
                     </Link>
                   </li>

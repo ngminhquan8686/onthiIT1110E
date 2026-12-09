@@ -12,6 +12,7 @@ const Summary = lazy(() => import('./pages/Summary'))
 const Solve = lazy(() => import('./pages/Solve'))
 const ExamRoom = lazy(() => import('./pages/ExamRoom'))
 const ExamResult = lazy(() => import('./pages/ExamResult'))
+const LearningPath = lazy(() => import('./pages/path/LearningPath'))
 
 function PageLoading() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/" element={<Dashboard />} />
+        <Route path="/lo-trinh" element={lazyPage(<LearningPath />)} />
         <Route path="/chuong" element={<Chapters />} />
         <Route path="/chuong/:ch" element={<ChapterDetail />} />
         <Route path="/chuong/:ch/tom-tat" element={lazyPage(<Summary />)} />

@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import { Link } from 'react-router-dom'
 import type { Difficulty, Problem, TestResult } from '../problems/types'
 import { getChapter } from '../problems/chapters'
 import { getRunner, LOAD_ERROR_MESSAGE } from '../runner/client'
 import { isSolved, markSolved, useProgress } from '../store/progress'
+import { markSubmitted, useHasSubmitted } from '../store/submitted'
 import { Badge } from './ui/Badge'
 import { Button } from './ui/Button'
 import { ConfirmDialog } from './ui/ConfirmDialog'
@@ -12,6 +13,8 @@ import { CodeEditor } from './CodeEditor'
 import { ProblemStatement } from './ProblemStatement'
 import { TestResults } from './TestResults'
 import { buildRows, summarize } from './testRows'
+import { SolutionView } from './SolutionView'
+import { ChapterGlyph, LOCK_SPRITE, PixelArt } from './PixelArt'
 import '../pages/pages.css'
 import './workspace.css'
 
@@ -60,6 +63,9 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
   const [solutionShown, setSolutionShown] = useState(false)
   const [confirm, setConfirm] = useState<null | 'reset' | 'solution'>(null)
   const [run, setRun] = useState<RunState | null>(null)
+  const [celebrateKey, setCelebrateKey] = useState(0)
+  const submitted = useHasSubmitted(problem.id)
+  const tabsRef = useRef<HTMLDivElement>(null)
   const tokenRef = useRef(0)
   const codeRef = useRef(code)
   codeRef.current = code
@@ -93,12 +99,15 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
       // Progress is persisted even if the student has already left this problem.
       const allPassed = kind === 'submit' && summarize(results, tests.length).allPassed
       if (practice && allPassed) markSolved(problem.id)
+      // Any finished submit (pass or fail) unlocks the detailed solution for this problem.
+      if (practice && kind === 'submit') markSubmitted(problem.id)
       if (!live()) return
       setRun((prev) => (prev ? { ...prev, results, running: false } : prev))
       if (kind === 'submit') {
         if (practice && allPassed) {
           setSolutionShown(true)
           setTab('solution')
+          setCelebrateKey((k) => k + 1)
         }
         onSubmitResult?.(results, allPassed)
       }
@@ -133,12 +142,31 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
 
   const isDone = practice && solved.includes(problem.id)
   const chapter = getChapter(problem.chapter)
+  const unlocked = practice && (submitted || solutionShown || isDone)
 
-  const tabs: { id: Tab; label: string }[] = practice
+  const openSolution = () => {
+    setTab('solution')
+    // On narrow screens the statement panel sits above the editor: bring the tab into view.
+    tabsRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
+  }
+
+  const tabs: { id: Tab; label: ReactNode }[] = practice
     ? [
         { id: 'statement', label: 'Đề bài' },
         { id: 'hint', label: 'Gợi ý' },
-        { id: 'solution', label: 'Lời giải' },
+        {
+          id: 'solution',
+          label: (
+            <>
+              {!unlocked && (
+                <PixelArt sprite={LOCK_SPRITE} palette={{ '#': 'currentColor', o: 'currentColor' }} px={2} className="ws-tab__lock" />
+              )}
+              Lời giải chi tiết
+              {!unlocked && <span className="visually-hidden"> (chưa mở)</span>}
+            </>
+          ),
+        },
       ]
     : []
 
@@ -147,6 +175,9 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
       <header className="ws-problem-head">
         {practice && (
           <div className="breadcrumb ws-breadcrumb">
+            <span className={`ws-chip ch-tone ch-tone--${problem.chapter}`} aria-hidden="true">
+              <ChapterGlyph id={problem.chapter} px={1.6} />
+            </span>
             <Link to={`/chuong/${problem.chapter}`}>
               {chapter.short} · {chapter.title}
             </Link>
@@ -161,7 +192,7 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
         </div>
       </header>
       {practice ? (
-        <Tabs tabs={tabs} value={tab} onChange={setTab}>
+        <Tabs tabs={tabs} value={tab} onChange={setTab} listRef={tabsRef}>
           {tab === 'statement' && <ProblemStatement markdown={problem.statement} />}
           {tab === 'hint' &&
             (problem.hint ? (
@@ -172,17 +203,37 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
               <p className="ws-tabtext empty">Bài này chưa có gợi ý.</p>
             ))}
           {tab === 'solution' &&
-            (solutionShown ? (
-              <div className="ws-tabtext">
-                {isDone && <p className="ws-solved-note">Bạn đã giải được bài này. Đối chiếu với lời giải mẫu:</p>}
-                <pre>
-                  <code>{problem.solution}</code>
-                </pre>
-              </div>
+            (unlocked ? (
+              <SolutionView
+                problem={problem}
+                lead={
+                  isDone ? (
+                    <p className="solution-lead solution-lead--ok">
+                      Bạn đã giải được bài này. Đối chiếu cách làm của bạn với lời giải dưới đây.
+                    </p>
+                  ) : submitted ? (
+                    <p className="solution-lead">
+                      Bạn đã nộp bài này. Đọc lời giải, rồi thử sửa code và nộp lại cho tới khi qua hết test.
+                    </p>
+                  ) : null
+                }
+              />
             ) : (
               <div className="ws-tabtext ws-solution-locked">
-                <p>Hãy tự làm trước — lời giải mở tự động khi bạn nộp bài và qua hết test.</p>
-                <Button onClick={revealSolution}>Xem lời giải</Button>
+                <PixelArt
+                  sprite={LOCK_SPRITE}
+                  palette={{ '#': 'var(--color-border-strong)', o: 'var(--color-mark)' }}
+                  px={6}
+                  className="ws-lock-art"
+                />
+                <h2 className="ws-locked-title">Tự làm trước đã</h2>
+                <p>
+                  Lời giải chi tiết (ý tưởng, từng bước, lỗi hay gặp, độ phức tạp) tự mở sau <strong>lần nộp bài đầu tiên</strong>{' '}
+                  của bạn — đúng hay sai đều được.
+                </p>
+                <Button variant="ghost" onClick={revealSolution}>
+                  Xem lời giải
+                </Button>
               </div>
             ))}
         </Tabs>
@@ -257,6 +308,7 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
     </>
   )
 
+  const showCta = practice && run?.kind === 'submit' && !run.running && !run.error
   const results = (
     <TestResults
       kind={run?.kind ?? null}
@@ -265,6 +317,22 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
       summary={summary}
       error={loadError}
       emptyHint={emptyHint}
+      celebrateKey={celebrateKey}
+      cta={
+        showCta ? (
+          <button type="button" className="results-cta" onClick={openSolution}>
+            <span>
+              <strong>Xem lời giải chi tiết</strong>
+              <span className="results-cta__sub">
+                {summary?.allPassed ? 'So cách làm của bạn với lời giải mẫu' : 'Ý tưởng, từng bước và những lỗi hay gặp'}
+              </span>
+            </span>
+            <span aria-hidden="true" className="results-cta__arrow">
+              →
+            </span>
+          </button>
+        ) : undefined
+      }
     />
   )
 
@@ -314,11 +382,13 @@ function Tabs({
   value,
   onChange,
   children,
+  listRef,
 }: {
-  tabs: { id: Tab; label: string }[]
+  tabs: { id: Tab; label: ReactNode }[]
   value: Tab
   onChange: (t: Tab) => void
   children: ReactNode
+  listRef?: Ref<HTMLDivElement>
 }) {
   const base = useId()
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -336,7 +406,7 @@ function Tabs({
   }
   return (
     <>
-      <div className="ws-tabs" role="tablist" aria-label="Nội dung bài" onKeyDown={onKey}>
+      <div className="ws-tabs" role="tablist" aria-label="Nội dung bài" onKeyDown={onKey} ref={listRef}>
         {tabs.map((t) => (
           <button
             key={t.id}

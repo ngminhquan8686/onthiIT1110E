@@ -149,7 +149,7 @@ function ExamIntro({ onStart }: { onStart: () => void }) {
               <li>Bạn chỉ chạy được test mẫu trong lúc thi. Test ẩn chỉ chạy khi nộp bài.</li>
               <li>Code được lưu tự động — tải lại trang hay đóng tab vẫn giữ bài và đồng hồ vẫn chạy.</li>
               <li>Khi còn {EXAM_WARN_MS / 60000} phút đồng hồ chuyển màu cảnh báo. Hết giờ bài được nộp tự động.</li>
-              <li>Không có gợi ý hay lời giải trong lúc thi; xem lời giải mẫu ở trang kết quả.</li>
+              <li>Không có gợi ý hay lời giải trong lúc thi; xem lời giải chi tiết của từng câu ở trang kết quả.</li>
             </ul>
             <div>
               <Button variant="primary" size="lg" onClick={start} disabled={starting}>
