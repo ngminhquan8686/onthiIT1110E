@@ -170,7 +170,7 @@ def circle_stats(r):
 2: second text
 \`\`\`
 
-Every line, including the last, ends with a newline character \`\\n\`. If the file already exists its old content is **replaced**. The function returns the number of lines written (an \`int\`); with an empty list the file is created empty and 0 is returned.
+Every line, including the last, ends with a newline character \`\\n\`. If the file already exists (for example the provided \`old.txt\`) its old content is **replaced**. The function returns the number of lines written (an \`int\`); with an empty list the file is created empty and 0 is returned.
 
 **Example**
 
@@ -454,8 +454,8 @@ def restock_report(filename, threshold):
     ],
     hiddenTests: [
       {
-        code: 'import json\nrestock_report("inventory.json", 0)\nprint(json.load(open("low_stock.json")))',
-        expected: "{'threshold': 0, 'items': []}",
+        code: 'import json\nrestock_report("inventory.json", 0)\nd = json.load(open("low_stock.json"))\nprint(d["threshold"], d["items"])',
+        expected: '0 []',
       },
       {
         code: 'import json\nrestock_report("inventory.json", 100)\nprint(json.load(open("low_stock.json"))["items"])',
@@ -467,8 +467,8 @@ def restock_report(filename, threshold):
       },
       {
         code: mk('none.json', '{"items": []}') +
-          'import json\nprint("%.2f" % restock_report("none.json", 3))\nprint(json.load(open("low_stock.json")))',
-        expected: "0.00\n{'threshold': 3, 'items': []}",
+          'import json\nprint("%.2f" % restock_report("none.json", 3))\nd = json.load(open("low_stock.json"))\nprint(d["threshold"], d["items"])',
+        expected: '0.00\n3 []',
       },
       {
         code: mk('two.json', '{"items": [{"name": "b", "price": 10, "qty": 2}, {"name": "a", "price": 0.25, "qty": 1}]}') +
@@ -476,8 +476,8 @@ def restock_report(filename, threshold):
         expected: "20.25\n['a', 'b']",
       },
       {
-        code: 'import json\nrestock_report("inventory.json", 5)\nrestock_report("inventory.json", 4)\nprint(json.load(open("low_stock.json")))',
-        expected: "{'threshold': 4, 'items': ['ruler']}",
+        code: 'import json\nrestock_report("inventory.json", 5)\nrestock_report("inventory.json", 4)\nd = json.load(open("low_stock.json"))\nprint(d["threshold"], d["items"])',
+        expected: "4 ['ruler']",
       },
       {
         code: 'restock_report("inventory.json", 5)\nprint(open("low_stock.json").read().lstrip()[0])',
@@ -519,7 +519,7 @@ def restock_report(filename, threshold):
 
    It prints \`Median: X\` where \`X\` is the median with exactly **1 digit** after the decimal point, or prints \`No data\` when \`n = 0\`.
 
-Because the checker also imports/uses \`median\` directly, keep the function free of \`input()\` and \`print()\`.
+Each test runs your file as a script with the given standard input, then runs extra test code that calls \`median\` directly; its output appears after your program's output. Keep \`median\` free of \`input()\` and \`print()\`.
 
 **Example** (standard input, then output)
 
@@ -886,7 +886,7 @@ Each valid line starts with a date \`YYYY-MM-DD\`, a time \`HH:MM:SS\`, a level 
 * \`"first"\` and \`"last"\`: the earliest and the latest timestamp, both as strings in the form \`YYYY-MM-DD HH:MM:SS\` (the lines are **not** necessarily in time order);
 * \`"span_seconds"\`: the number of seconds between them (an \`int\`).
 
-A line is **invalid** and must be skipped if it has fewer than 3 words, or its date and time are not a real timestamp (for example hour 25 or month 13). Blank lines are skipped too. If the file has no valid line, return \`None\`; if the file does not exist, also return \`None\`.
+A line is **invalid** and must be skipped if it has fewer than 3 words, or its date and time are not a real timestamp (for example hour 25 or month 13). Fields are separated by any amount of whitespace, and leading and trailing whitespace on a line is ignored (so \`line.split()\` works). Levels are **case-sensitive** (\`INFO\` and \`info\` are different levels). Blank lines are skipped too. If the file has no valid line, return \`None\`; if the file does not exist, also return \`None\`.
 
 The file \`server.log\` is provided:
 
