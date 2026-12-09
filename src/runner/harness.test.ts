@@ -66,6 +66,13 @@ describe('runTestInPyodide', () => {
     runTestInPyodide(py, 'x=1', { code: '', stdin: 'a', expected: '' })
     expect(py.runPython('import os; os.getcwd()')).toBe(cwd0)
   })
+  it('truncates huge output and stays usable', () => {
+    const r = runTestInPyodide(py, "for _ in range(200000):\n    print('x' * 9)", { code: '', expected: '' })
+    expect(r.stdout.length).toBeLessThan(1024 * 1024 + 100)
+    expect(r.stdout).toContain('[output truncated]')
+    const r2 = runTestInPyodide(py, 'print(3)', { code: '', expected: '3' })
+    expect(r2.stdout).toBe('3\n')
+  })
   it('does not leak test code into syntax errors', () => {
     const r = runTestInPyodide(py, 'def f():', { code: "print('SECRET_HIDDEN')", expected: '' })
     expect(r.error).toMatch(/IndentationError|SyntaxError/)

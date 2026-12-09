@@ -19,10 +19,14 @@ export function readJSON<T>(key: string, fallback: T, validate: (v: unknown) => 
   }
 }
 
-export function writeJSON(key: string, value: unknown): void {
+/** Returns true when the value was stored; false on quota exceeded / storage unavailable. */
+export function writeJSON(key: string, value: unknown): boolean {
   try {
-    ls()?.setItem(PREFIX + key, JSON.stringify(value))
+    const s = ls()
+    if (!s) return false
+    s.setItem(PREFIX + key, JSON.stringify(value))
+    return true
   } catch {
-    // quota exceeded / unavailable: ignore
+    return false
   }
 }

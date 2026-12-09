@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { ChapterId, Difficulty, Problem } from '../problems/types'
 import { buildExam, scoreQuestion, EXAM_SLOTS, EXAM_DURATION_MS } from './buildExam'
-import { startExam, getActiveExam, saveExamCode, remainingMs, isExpired, finishExam, getHistory } from './session'
+import { startExam, getActiveExam, saveExamCode, remainingMs, isExpired, finishExam, getHistory, requestSubmit, cancelSubmitRequest, STORED_OUTPUT_MAX } from './session'
 
 function installMock() {
   const m = new Map<string, string>()
@@ -110,6 +110,54 @@ describe('session', () => {
     expect(getActiveExam()).toBeNull()
     set({ ...base, results: { p1: { passed: 1, total: 2, score: 1, tests: [{ index: 0, hidden: 'no', verdict: 'AC', stdout: '' }] } } })
     expect(getActiveExam()).toBeNull()
+  })
+  it('finishExam keeps the active exam and throws when the history write fails', () => {
+    const s = startExam()
+    const ls = (globalThis as any).localStorage
+    const realSet = ls.setItem
+    ls.setItem = (k: string, v: string) => {
+      if (k.endsWith('exam:history')) throw new Error('QuotaExceededError')
+      realSet(k, v)
+    }
+    expect(() => finishExam(getActiveExam()!, {})).toThrow(/bộ nhớ/)
+    expect(getActiveExam()?.id).toBe(s.id)
+    expect(getHistory()).toEqual([])
+    ls.setItem = realSet
+    finishExam(getActiveExam()!, {})
+    expect(getActiveExam()).toBeNull()
+    expect(getHistory()).toHaveLength(1)
+  })
+  it('stores no output for hidden or passed tests and caps the rest', () => {
+    startExam()
+    const big = 'x'.repeat(STORED_OUTPUT_MAX + 500)
+    finishExam(getActiveExam()!, {
+      p1: {
+        passed: 1, total: 4, score: 0.5,
+        tests: [
+          { index: 0, hidden: false, verdict: 'AC', stdout: 'ok\n' },
+          { index: 1, hidden: false, verdict: 'WA', stdout: big },
+          { index: 2, hidden: false, verdict: 'RE', stdout: 'a', error: big },
+          { index: 3, hidden: true, verdict: 'WA', stdout: 'secret', error: 'secret' },
+        ],
+      },
+    })
+    const t = getHistory()[0].results!.p1.tests
+    expect(t[0]).toEqual({ index: 0, hidden: false, verdict: 'AC', stdout: '' })
+    expect(t[1].stdout.length).toBe(STORED_OUTPUT_MAX + '…(đã cắt bớt)'.length)
+    expect(t[1].stdout.endsWith('…(đã cắt bớt)')).toBe(true)
+    expect(t[2].error!.endsWith('…(đã cắt bớt)')).toBe(true)
+    expect(t[2].stdout).toBe('a')
+    expect(t[3]).toEqual({ index: 3, hidden: true, verdict: 'WA', stdout: '' })
+  })
+  it('persists the submit request and clears it on cancel', () => {
+    startExam()
+    requestSubmit()
+    expect(getActiveExam()?.submitRequestedAt).toBeTypeOf('number')
+    cancelSubmitRequest()
+    expect(getActiveExam()?.submitRequestedAt).toBeUndefined()
+    requestSubmit()
+    const done = finishExam(getActiveExam()!, {})
+    expect(done.submitRequestedAt).toBeUndefined()
   })
   it('history keeps valid entries when one entry is corrupt', () => {
     const good = { id: 'g', problemIds: [], startedAt: 1, codes: {}, submittedAt: 2, results: {} }

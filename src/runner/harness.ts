@@ -5,6 +5,22 @@ export const PY_HARNESS = `
 import contextlib, io, json, os, shutil, sys, tempfile, traceback
 
 _run_counter = 0
+_OUT_CAP = 1024 * 1024
+
+class _CappedOut(io.StringIO):
+    # Keeps at most _OUT_CAP characters so a runaway print loop cannot exhaust memory.
+    def __init__(self):
+        super().__init__()
+        self._n = 0
+        self.truncated = False
+
+    def write(self, s):
+        room = _OUT_CAP - self._n
+        if len(s) > room:
+            self.truncated = True
+            s = s[:max(room, 0)]
+        self._n += len(s)
+        return super().write(s)
 
 def _run(user_code, test_code, stdin, files_json):
     global _run_counter
@@ -15,7 +31,7 @@ def _run(user_code, test_code, stdin, files_json):
     workdir = os.path.join('/tmp', 'run_%d' % _run_counter)
     shutil.rmtree(workdir, ignore_errors=True)
     os.makedirs(workdir)
-    out = io.StringIO()
+    out = _CappedOut()
     error = None
     try:
         for name, content in json.loads(files_json).items():
@@ -28,10 +44,8 @@ def _run(user_code, test_code, stdin, files_json):
         sys.setrecursionlimit(500)
         with contextlib.redirect_stdout(out):
             g = {'__name__': '__main__'}
-            stage = 'user'
             try:
                 exec(compile(user_code, '<program>', 'exec'), g)
-                stage = 'test'
                 exec(compile(test_code, '<test>', 'exec'), g)
             except BaseException as e:
                 tb = e.__traceback__
@@ -48,7 +62,10 @@ def _run(user_code, test_code, stdin, files_json):
         sys.stdin = old_stdin
         os.chdir(old_cwd)
         shutil.rmtree(workdir, ignore_errors=True)
-    return json.dumps({'stdout': out.getvalue(), 'error': error})
+    text = out.getvalue()
+    if out.truncated:
+        text += chr(10) + '...[output truncated]' + chr(10)
+    return json.dumps({'stdout': text, 'error': error})
 `
 
 interface HarnessState {
