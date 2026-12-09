@@ -1,7 +1,8 @@
 import type { ChapterId, Problem } from './types'
 import { ch2 } from './ch2'
+import { ch3 } from './ch3'
 
-export const allProblems: Problem[] = [...ch2]
+export const allProblems: Problem[] = [...ch2, ...ch3]
 
 export function problemsByChapter(ch: ChapterId): Problem[] {
   return allProblems.filter((p) => p.chapter === ch)
