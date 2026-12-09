@@ -52,6 +52,23 @@ print(Point())   # (0, 0)
     def __str__(self):
         return "(" + str(self.x) + ", " + str(self.y) + ")"
 `,
+    explanation: `### Ý tưởng
+Lớp là bản thiết kế, mỗi đối tượng \`Point\` giữ hai thuộc tính riêng \`x\` và \`y\`. \`move\` sửa trực tiếp hai thuộc tính đó (in place), còn \`__str__\` chỉ dựng chuỗi để \`print\` dùng.
+
+### Từng bước
+1. \`def __init__(self, x=0, y=0)\`: giá trị mặc định cho phép gọi \`Point()\` hay \`Point(y=5)\`. Hai dòng \`self.x = x\`, \`self.y = y\` lưu toạ độ vào chính đối tượng.
+2. \`move(self, dx, dy)\`: \`self.x += dx\` và \`self.y += dy\`. Hàm không có \`return\` nên trả về \`None\`, đúng như đề yêu cầu.
+3. \`__str__\` trả về \`"(" + str(self.x) + ", " + str(self.y) + ")"\`. Dùng \`str()\` nên số giữ nguyên dạng: \`1.5\` vẫn là \`1.5\`, \`2\` vẫn là \`2\`.
+
+### Lỗi hay gặp
+- Viết \`x = x\` thay vì \`self.x = x\` trong \`__init__\`: đó chỉ là biến cục bộ, đối tượng không có thuộc tính \`x\`.
+- \`__str__\` dùng \`print(...)\` thay vì \`return\`: khi \`print(p)\` sẽ gặp \`TypeError: __str__ returned non-string\`.
+- \`move\` tạo và trả về một \`Point\` mới thay vì sửa chính nó: test in lại \`p\` sẽ thấy toạ độ cũ.
+- Quên dấu cách sau dấu phẩy: \`(1,2)\` khác \`(1, 2)\`.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mọi phương thức.
+- Bộ nhớ: O(1) cho mỗi đối tượng.`,
     hint: 'Dùng __init__(self, x=0, y=0) để gán self.x, self.y; __str__ phải trả về chuỗi (return, không print).',
   },
   {
@@ -113,6 +130,24 @@ print(s.get_score())     # 90
     def __str__(self):
         return self.name + ": " + str(self.score)
 `,
+    explanation: `### Ý tưởng
+Đây là kiểu đóng gói trong slide: thuộc tính được đọc qua \`get_...\` và chỉ được đổi qua \`set_...\`. Nhờ đi qua setter, lớp có chỗ để **kiểm tra dữ liệu** trước khi gán: điểm ngoài đoạn [0, 100] bị từ chối và giá trị cũ được giữ nguyên.
+
+### Từng bước
+1. \`__init__(self, name, score)\` lưu \`self.name\` và \`self.score\` (đề cho biết điểm ban đầu hợp lệ nên không cần kiểm tra).
+2. \`get_name\` và \`get_score\` chỉ \`return\` thuộc tính tương ứng.
+3. \`set_score\`: điều kiện \`if 0 <= new_score <= 100:\` (so sánh nối chuỗi của Python). Nếu đúng thì gán \`self.score = new_score\` rồi \`return True\`; nếu sai thì bỏ qua phép gán và \`return False\`.
+4. \`__str__\` ghép \`self.name + ": " + str(self.score)\`; cần \`str()\` vì không thể cộng chuỗi với số nguyên.
+
+### Lỗi hay gặp
+- Gán \`self.score = new_score\` **trước** khi kiểm tra: điểm sai đã ghi đè điểm cũ dù hàm trả về \`False\`.
+- Dùng \`<\` thay vì \`<=\`: biên 0 và 100 bị từ chối nhầm.
+- Quên \`return True\` ở nhánh hợp lệ: hàm trả về \`None\` và test in ra \`None\`.
+- Viết \`self.name + ": " + self.score\`: \`TypeError\` vì cộng chuỗi với \`int\`.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mỗi phương thức.
+- Bộ nhớ: O(1) cho mỗi đối tượng.`,
     hint: 'set_score kiểm tra điều kiện 0 <= new_score <= 100 trước khi gán; nhớ trả về True/False.',
   },
   {
@@ -161,6 +196,31 @@ print(parse_ints(["-3", " 7 ", "3.5"]))   # (4, 1)
             invalid += 1
     return total, invalid
 `,
+    explanation: `### Ý tưởng
+Thay vì tự kiểm tra chuỗi có phải số hay không (rất dễ sót trường hợp như \`" 7 "\`, \`"+5"\`, \`"-3"\`), ta cứ **thử** chuyển bằng \`int(s)\` và bắt lỗi \`ValueError\` khi thất bại. Đây là phong cách "thử rồi xử lý lỗi" của Python.
+
+### Từng bước
+1. Khởi tạo \`total = 0\` và \`invalid = 0\`.
+2. Duyệt \`for s in items:\`. Trong khối \`try\`, dòng \`total += int(s)\` chỉ cộng khi \`int(s)\` thành công.
+3. Nếu \`int(s)\` ném \`ValueError\` (ví dụ \`"x"\`, \`""\`, \`"3.5"\`), khối \`except ValueError:\` chạy và tăng \`invalid += 1\`; vòng lặp tiếp tục với phần tử sau.
+4. \`return total, invalid\` trả về một tuple \`(total, invalid)\`.
+
+\`\`\`python
+try:
+    total += int(s)
+except ValueError:
+    invalid += 1
+\`\`\`
+
+### Lỗi hay gặp
+- Dùng \`s.isdigit()\` để kiểm tra: sai với số âm \`"-3"\`, chuỗi có dấu cách \`" 7 "\` và \`"+5"\`.
+- Viết \`except:\` trống hoặc \`except Exception:\`: chạy được nhưng che mất các lỗi thật khác; chỉ nên bắt đúng \`ValueError\`.
+- Đặt \`try\` bao ngoài cả vòng \`for\`: gặp chuỗi lỗi đầu tiên là thoát vòng lặp, bỏ sót các phần tử sau.
+- Trả về list \`[total, invalid]\` thay vì tuple: test in ra \`[9, 1]\` thay vì \`(9, 1)\`.
+
+### Độ phức tạp
+- Thời gian: O(n · L) với n phần tử, L là độ dài chuỗi.
+- Bộ nhớ: O(1) ngoài danh sách đầu vào.`,
     hint: 'Bọc int(s) trong try/except ValueError; nếu lỗi thì tăng bộ đếm invalid, ngược lại cộng vào total.',
   },
   {
@@ -237,6 +297,26 @@ class Fraction:
             return str(self.num)
         return str(self.num) + "/" + str(self.den)
 `,
+    explanation: `### Ý tưởng
+Mỗi phân số được **chuẩn hoá ngay trong \`__init__\`**: tối giản và mẫu luôn dương. Khi mọi phân số đều ở dạng chuẩn, hai phân số bằng nhau khi và chỉ khi tử và mẫu giống hệt nhau, và \`__add__\`, \`__mul__\` chỉ cần tạo \`Fraction\` mới để được chuẩn hoá tự động.
+
+### Từng bước
+1. \`if den == 0: raise ZeroDivisionError(...)\`: kiểm tra lỗi trước mọi thứ.
+2. \`if den < 0: num, den = -num, -den\`: chuyển dấu lên tử, nên \`Fraction(3, -6)\` thành \`-3/6\`.
+3. \`g = math.gcd(num, den)\` rồi \`self.num = num // g\`, \`self.den = den // g\`. \`math.gcd\` luôn trả về số không âm, và \`math.gcd(0, 5) == 5\` nên \`0/5\` thành \`0/1\`.
+4. \`__add__\`: \`a/b + c/d = (a·d + c·b) / (b·d)\`, trả về \`Fraction(...)\` mới (constructor tự tối giản). \`__mul__\`: \`Fraction(a·c, b·d)\`.
+5. \`__eq__\` so sánh \`self.num == other.num and self.den == other.den\`.
+6. \`__str__\`: nếu \`self.den == 1\` chỉ in tử, ngược lại in \`"n/d"\`.
+
+### Lỗi hay gặp
+- Không đưa dấu về tử số: \`Fraction(1, -2)\` in \`1/-2\` và \`==\` với \`Fraction(-1, 2)\` cho \`False\`.
+- Dùng \`/\` thay vì \`//\` khi chia cho gcd: tử, mẫu thành \`float\` và in ra \`1.0/2.0\`.
+- Sửa \`self\` trong \`__add__\` (\`self.num = ...\`) thay vì tạo đối tượng mới: toán hạng bị thay đổi.
+- Không định nghĩa \`__eq__\`: \`==\` so sánh danh tính đối tượng nên \`Fraction(1, 2) == Fraction(2, 4)\` là \`False\`.
+
+### Độ phức tạp
+- Thời gian: O(log(min(|num|, |den|))) cho mỗi lần tạo phân số (thuật toán Euclid trong \`gcd\`); các phép toán còn lại O(1).
+- Bộ nhớ: O(1) cho mỗi phân số.`,
     hint: 'Trong __init__: đổi dấu nếu den < 0, chia cho math.gcd(num, den). Vì luôn lưu dạng tối giản nên __eq__ chỉ cần so sánh num và den.',
   },
   {
@@ -318,6 +398,32 @@ class Rabbit(Animal):
         self.jumps += 1
         return self.jumps
 `,
+    explanation: `### Ý tưởng
+\`count\` là **thuộc tính của lớp** (dùng chung cho mọi đối tượng), còn \`name\`, \`jumps\` là **thuộc tính của đối tượng**. \`Rabbit\` kế thừa \`Animal\`: dùng lại \`__init__\` và \`eat\` của lớp cha, ghi đè \`speak\` và thêm \`jump\`.
+
+### Từng bước
+1. \`count = 0\` khai báo ngay trong thân lớp \`Animal\` (ngoài mọi phương thức).
+2. \`Animal.__init__\` gán \`self.name = name\` và tăng \`Animal.count += 1\` (ghi rõ tên lớp).
+3. \`speak\` và \`eat\` trả về chuỗi ghép từ \`self.name\`.
+4. \`Rabbit.__init__\` gọi \`super().__init__(name)\`, nhờ đó \`name\` được gán và bộ đếm tăng; sau đó mới tạo \`self.jumps = 0\`.
+5. \`Rabbit.speak\` ghi đè, trả về \`"<name> squeaks"\`; \`jump\` tăng \`self.jumps\` rồi \`return self.jumps\`.
+
+\`\`\`python
+class Rabbit(Animal):
+    def __init__(self, name):
+        super().__init__(name)   # tăng Animal.count
+        self.jumps = 0
+\`\`\`
+
+### Lỗi hay gặp
+- Viết \`self.count += 1\`: Python đọc \`count\` của lớp rồi **tạo thuộc tính riêng** cho đối tượng; \`Animal.count\` vẫn là 0.
+- Quên \`super().__init__(name)\` trong \`Rabbit\`: thỏ không có \`self.name\` và bộ đếm không tăng.
+- Khai báo \`jumps = 0\` ở mức lớp rồi \`Rabbit.jumps += 1\`: mọi con thỏ dùng chung số lần nhảy.
+- \`print\` trong phương thức thay vì \`return\`: test in thêm \`None\`.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mỗi phương thức.
+- Bộ nhớ: O(1) cho mỗi đối tượng.`,
     hint: 'Tăng bộ đếm bằng Animal.count += 1 (không phải self.count). Trong Rabbit.__init__ gọi super().__init__(name) rồi mới gán self.jumps.',
   },
   {
@@ -405,6 +511,26 @@ class BankAccount:
     def __str__(self):
         return "%s: %.2f" % (self.owner, self.balance)
 `,
+    explanation: `### Ý tưởng
+Mỗi thao tác theo cùng một khuôn: **kiểm tra mọi điều kiện lỗi rồi \`raise\` trước**, chỉ khi tất cả đều ổn mới sửa \`balance\`. Vì vậy một thao tác thất bại không bao giờ để lại số dư "dở dang". \`transfer\` tận dụng chính khuôn đó bằng cách gọi lại \`withdraw\` và \`deposit\`.
+
+### Từng bước
+1. \`__init__\`: \`if balance < 0: raise ValueError(...)\`, sau đó mới lưu \`self.owner\`, \`self.balance\`.
+2. \`get_balance\` trả về \`self.balance\` nguyên kiểu (không ép \`float\`), nên số nguyên vẫn in ra \`120\`.
+3. \`deposit\`: \`amount <= 0\` → \`ValueError\`; ngược lại \`self.balance += amount\`.
+4. \`withdraw\`: kiểm tra \`amount <= 0\` (\`ValueError\`) rồi \`amount > self.balance\` (\`InsufficientFundsError\`); rút đúng bằng số dư vẫn hợp lệ vì điều kiện là \`>\`.
+5. \`transfer\`: gọi \`self.withdraw(amount)\` **trước**. Nếu nó \`raise\` thì dòng \`other.deposit(amount)\` không chạy và ngoại lệ tự lan ra ngoài, nên cả hai tài khoản giữ nguyên.
+6. \`__str__\` dùng \`"%s: %.2f" % (self.owner, self.balance)\` để in đúng 2 chữ số thập phân.
+
+### Lỗi hay gặp
+- Gọi \`other.deposit\` trước rồi mới \`withdraw\`: rút thất bại nhưng tài khoản kia đã được cộng tiền.
+- Dùng \`try/except\` trong \`withdraw\` để \`print\` lỗi thay vì \`raise\`: test không thấy ngoại lệ nào.
+- Viết \`amount >= self.balance\`: chặn nhầm trường hợp rút hết tiền.
+- Lưu \`self.balance = float(balance)\`: \`get_balance()\` in \`120.0\` thay vì \`120\`.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mỗi thao tác.
+- Bộ nhớ: O(1) cho mỗi tài khoản.`,
     hint: 'Kiểm tra điều kiện lỗi trước rồi mới sửa balance. Trong transfer, gọi self.withdraw trước — nếu nó raise thì deposit không bao giờ chạy.',
   },
   {
@@ -496,6 +622,26 @@ class Stack:
     def __str__(self):
         return str(self.items)
 `,
+    explanation: `### Ý tưởng
+Dùng một list Python làm ngăn xếp: **cuối list là đỉnh**. \`append\` và \`pop()\` ở cuối list đều nhanh. Lớp \`Stack\` chỉ thêm phần kiểm tra sức chứa và đổi lỗi chung của list thành các ngoại lệ riêng \`FullStackError\`, \`EmptyStackError\`.
+
+### Từng bước
+1. \`__init__(self, capacity=5)\`: lưu \`self.capacity\` và tạo \`self.items = []\` riêng cho từng đối tượng.
+2. \`push\`: \`if len(self.items) >= self.capacity: raise FullStackError(...)\`, ngược lại \`self.items.append(x)\`.
+3. \`pop\`: \`if not self.items:\` (list rỗng là "falsy") thì \`raise EmptyStackError\`; ngược lại \`return self.items.pop()\`.
+4. \`peek\`: cùng kiểm tra rỗng, rồi \`return self.items[-1]\` (đọc đỉnh mà không xoá).
+5. \`is_empty\` trả về \`len(self.items) == 0\`; \`size\` trả về \`len(self.items)\`.
+6. \`__str__\` trả về \`str(self.items)\`: list đã in đúng dạng \`[1, 2, 3]\` từ đáy lên đỉnh.
+
+### Lỗi hay gặp
+- Khai báo \`items = []\` ở mức lớp: mọi stack dùng **chung** một list.
+- Không kiểm tra rỗng trong \`pop\`: list ném \`IndexError\` chứ không phải \`EmptyStackError\`.
+- Thêm phần tử rồi mới kiểm tra đầy: stack đã bị thay đổi khi ngoại lệ được ném.
+- Lấy đỉnh bằng \`self.items[0]\`: đó là đáy, không phải đỉnh.
+
+### Độ phức tạp
+- Thời gian: O(1) cho \`push\`, \`pop\`, \`peek\`, \`size\` (khấu hao với \`append\`); \`__str__\` là O(n).
+- Bộ nhớ: O(n) với n phần tử trong stack.`,
     hint: 'Mỗi Stack cần danh sách riêng (self.items = [] trong __init__). Kiểm tra đầy/rỗng và raise trước khi thay đổi danh sách.',
   },
   {
@@ -664,6 +810,25 @@ class Triangle(Figure):
     def perimeter(self):
         return self.a + self.b + self.c
 `,
+    explanation: `### Ý tưởng
+\`Figure\` là lớp trừu tượng: nó quy định "mọi hình phải có \`area()\` và \`perimeter()\`" nhưng không cài đặt. Mỗi lớp con kiểm tra dữ liệu trong \`__init__\` (ném ngoại lệ nếu sai) rồi cài hai công thức của mình. \`describe()\` viết một lần ở lớp cha và gọi \`self.area()\`, nên tự dùng đúng công thức của lớp con (đa hình).
+
+### Từng bước
+1. \`Rectangle.__init__\`: \`if width <= 0 or height <= 0: raise LengthException(...)\`, rồi lưu hai cạnh. \`area\` trả về \`self.width * self.height\`, \`perimeter\` trả về \`2 * (self.width + self.height)\`.
+2. \`Circle.__init__\`: kiểm tra \`radius <= 0\`. \`area\` dùng \`math.pi * self.radius ** 2\`, \`perimeter\` dùng \`2 * math.pi * self.radius\`.
+3. \`Triangle.__init__\` kiểm tra **theo thứ tự**: trước tiên \`a <= 0 or b <= 0 or c <= 0\` → \`LengthException\`; sau đó \`a + b <= c or a + c <= b or b + c <= a\` → \`InvalidTriangleException\`.
+4. \`Triangle.area\` dùng công thức Heron: \`s = self.perimeter() / 2\` rồi \`math.sqrt(s * (s - a) * (s - b) * (s - c))\`.
+5. \`Figure()\` tự ném \`TypeError\` vì còn phương thức trừu tượng; không cần viết gì thêm.
+
+### Lỗi hay gặp
+- Chỉ cài \`area\` mà quên \`perimeter\`: lớp con vẫn trừu tượng, tạo đối tượng sẽ gặp \`TypeError\`.
+- Kiểm tra bất đẳng thức tam giác trước kiểm tra độ dài: \`Triangle(0, 4, 5)\` ném nhầm \`InvalidTriangleException\`.
+- Dùng \`<\` thay vì \`<=\` trong điều kiện tam giác: \`1, 2, 3\` (tam giác suy biến) bị coi là hợp lệ.
+- Làm tròn trong \`area()\` (\`round(..., 2)\`): đề yêu cầu trả về số nguyên vẹn, test tự định dạng.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mọi phương thức.
+- Bộ nhớ: O(1) cho mỗi hình.`,
     hint: 'Kiểm tra độ dài <= 0 trước (LengthException), rồi mới kiểm tra bất đẳng thức tam giác (a+b > c, a+c > b, b+c > a). Cần cài cả area() và perimeter() trong mỗi lớp con, nếu không lớp vẫn là abstract.',
   },
   {
@@ -820,6 +985,26 @@ def payroll(employees):
         total += emp.monthly_pay()
     return total
 `,
+    explanation: `### Ý tưởng
+\`Employee\` là lớp trừu tượng chứa phần chung (tên, \`__str__\`), còn mỗi loại nhân viên tự cài \`monthly_pay()\`. \`Manager\` là một \`Salaried\` có thêm thưởng, nên kế thừa \`Salaried\` và dùng lại lương cơ bản qua \`super()\`. Việc kiểm tra số âm được gom vào một hàm phụ để không lặp code.
+
+### Từng bước
+1. \`check_non_negative(*values)\` duyệt mọi giá trị được truyền vào và \`raise InvalidSalaryError\` nếu có số âm (số 0 hợp lệ).
+2. \`Employee(ABC)\`: \`__init__\` lưu \`self.name\`; \`monthly_pay\` gắn \`@abstractmethod\`; \`__str__\` dùng \`"%s (%s): %.2f" % (self.name, type(self).__name__, self.monthly_pay())\`. Nhờ \`type(self).__name__\` và đa hình, một \`__str__\` dùng được cho mọi lớp con.
+3. \`Salaried.__init__\`: \`check_non_negative(base)\`, \`super().__init__(name)\`, rồi \`self.base = base\`; \`monthly_pay\` trả về \`self.base\`.
+4. \`Hourly.monthly_pay\`: \`regular = min(self.hours, 160)\`, \`overtime = max(self.hours - 160, 0)\`, kết quả \`regular * rate + overtime * rate * 1.5\`.
+5. \`Manager.__init__\` gọi \`super().__init__(name, base)\` (việc kiểm tra \`base\` nằm sẵn trong \`Salaried\`), kiểm tra \`bonus\`, tạo \`self.reports = []\`. \`monthly_pay\` là \`super().monthly_pay() + self.bonus\`.
+6. \`team_cost\` cộng lương của chính mình với \`emp.monthly_pay()\` của từng cấp dưới trực tiếp, **không** đệ quy vào team của manager cấp dưới. \`payroll\` là vòng lặp cộng dồn, trả về \`0\` khi list rỗng.
+
+### Lỗi hay gặp
+- Quên \`@abstractmethod\` hoặc không kế thừa \`ABC\`: \`Employee("x")\` tạo được, không ném \`TypeError\`.
+- Viết \`__str__\` với tên lớp cố định (\`"Salaried"\`): \`Manager\` in sai tên lớp.
+- Tính tăng ca là \`hours * rate * 1.5\` cho mọi giờ khi vượt 160: chỉ phần **vượt quá** mới nhân 1.5.
+- Gọi \`emp.team_cost()\` cho cấp dưới là manager: cộng cả team của họ, sai yêu cầu.
+
+### Độ phức tạp
+- Thời gian: \`team_cost\` O(k) với k cấp dưới trực tiếp; \`payroll\` O(n).
+- Bộ nhớ: O(k) cho danh sách cấp dưới của mỗi manager.`,
     hint: 'Employee kế thừa ABC và đánh dấu monthly_pay bằng @abstractmethod; __str__ viết một lần ở Employee. Manager gọi super().monthly_pay() + bonus; kiểm tra số âm trước khi gán thuộc tính.',
   },
   {
@@ -953,6 +1138,26 @@ class Library:
                 results.append(type(e).__name__)
         return results
 `,
+    explanation: `### Ý tưởng
+Thư viện chỉ cần hai dict: \`self.copies\` (title → tổng số bản) và \`self.loans\` (thành viên → list title đang mượn). Số bản còn lại được **tính ra** từ hai dict đó thay vì lưu riêng, nên không bao giờ lệch nhau. Mọi phương thức kiểm tra lỗi theo đúng thứ tự đề cho rồi mới sửa dữ liệu; \`run\` bọc từng thao tác trong \`try/except\` để ghi tên lỗi.
+
+### Từng bước
+1. \`add_book\`: \`copies <= 0\` → \`ValueError\`; ngược lại \`self.copies[title] = self.copies.get(title, 0) + copies\` (thêm title đã có thì cộng dồn).
+2. \`available\`: title lạ → \`BookNotFoundError\`; đếm số thành viên có \`title in held\` rồi lấy tổng trừ đi.
+3. \`borrow\` kiểm tra theo thứ tự: title lạ → \`BookNotFoundError\`; \`held = self.loans.setdefault(member, [])\`; đã giữ title → \`ValueError\`; \`len(held) >= Library.MAX_LOANS\` → \`LimitExceededError\`; \`self.available(title) == 0\` → \`BookUnavailableError\`. Qua hết mới \`held.append(title)\`.
+4. \`return_book\`: \`held = self.loans.get(member, [])\`; không có title → \`ValueError\`; ngược lại \`held.remove(title)\`.
+5. \`borrowed_by\` trả về \`sorted(...)\`, một list **mới** đã sắp xếp.
+6. \`run\`: với mỗi \`(action, title)\`, khối \`try\` gọi \`borrow\` / \`return_book\` hoặc tự \`raise ValueError\` với action lạ, thành công thì thêm \`"ok"\`; \`except Exception as e:\` thêm \`type(e).__name__\`.
+
+### Lỗi hay gặp
+- Sai thứ tự kiểm tra trong \`borrow\`: ví dụ kiểm tra hết bản trước giới hạn 3 cuốn sẽ ra sai loại ngoại lệ.
+- Trong \`run\` chỉ bắt vài loại lỗi cụ thể rồi quên \`BookNotFoundError\`: ngoại lệ thoát ra và dừng cả chương trình.
+- Ghi \`str(e)\` thay vì \`type(e).__name__\`: nhận được thông điệp lỗi chứ không phải tên lớp.
+- \`borrowed_by\` trả về chính list bên trong mà không sắp xếp: thứ tự theo lúc mượn, không đúng đề.
+
+### Độ phức tạp
+- Thời gian: \`available\` và \`borrow\` O(m · 3) với m thành viên (mỗi người giữ tối đa 3 cuốn); \`borrowed_by\` O(1) vì list tối đa 3 phần tử.
+- Bộ nhớ: O(b + m) với b đầu sách và m thành viên.`,
     hint: 'Lưu hai dict: tổng số bản theo title và danh sách title mỗi thành viên đang mượn. available = tổng - số thành viên đang giữ title. Trong run dùng try/except Exception as e rồi ghi type(e).__name__.',
   },
   {
@@ -1064,6 +1269,1236 @@ class Vector:
     def __str__(self):
         return "(" + ", ".join(str(a) for a in self.c) + ")"
 `,
+    explanation: `### Ý tưởng
+Vector bọc một list số. Mỗi toán tử Python ứng với một phương thức đặc biệt: \`+\` → \`__add__\`, \`-\` → \`__sub__\`, \`v * k\` → \`__mul__\`, \`k * v\` → \`__rmul__\`, \`-v\` → \`__neg__\`, \`==\` → \`__eq__\`, \`len(v)\` → \`__len__\`, \`v[i]\` → \`__getitem__\`. Phần kiểm tra cùng số chiều được gom vào một hàm phụ \`_check\`.
+
+### Từng bước
+1. \`__init__\`: list rỗng → \`ValueError\`; \`self.c = list(components)\` tạo **bản sao** để list gốc thay đổi không ảnh hưởng vector.
+2. \`__len__\` và \`__getitem__\` chuyển tiếp sang \`len(self.c)\` và \`self.c[i]\`.
+3. \`_check(other)\` ném \`DimensionError\` khi \`len(self) != len(other)\`; được gọi ở đầu \`__add__\`, \`__sub__\`, \`dot\`.
+4. \`__add__\` / \`__sub__\` dùng \`zip(self.c, other.c)\` trong list comprehension và trả về \`Vector\` **mới**.
+5. \`__mul__(k)\` nhân từng thành phần; \`__rmul__\` chỉ cần \`return self * k\`; \`__neg__\` là \`self * -1\`.
+6. \`__eq__\` so sánh \`self.c == other.c\`: hai list khác độ dài tự cho \`False\`, không ném lỗi. \`!=\` được Python suy ra từ \`__eq__\`.
+7. \`dot\` là \`sum(a * b for a, b in zip(...))\`; \`norm\` dùng lại \`math.sqrt(self.dot(self))\`.
+8. \`__str__\` ghép \`", ".join(str(a) for a in self.c)\` trong ngoặc tròn.
+
+### Lỗi hay gặp
+- \`self.c = components\` (không copy): vector và list gốc là **cùng một đối tượng**, sửa list là sửa luôn vector.
+- Thiếu \`__rmul__\`: \`2 * v\` gây \`TypeError\` vì \`int\` không biết nhân với \`Vector\`.
+- Gọi \`_check\` trong \`__eq__\`: so sánh hai vector khác chiều ném lỗi thay vì trả về \`False\`.
+- \`__add__\` sửa \`self.c\` tại chỗ: \`a + b\` làm thay đổi \`a\`.
+
+### Độ phức tạp
+- Thời gian: O(n) cho mỗi phép toán với n thành phần; \`len\`, \`v[i]\` là O(1).
+- Bộ nhớ: O(n) cho mỗi vector kết quả.`,
     hint: 'Lưu self.c = list(components) để có bản sao. Cài __add__, __sub__, __mul__, __rmul__, __neg__, __eq__, __len__, __getitem__; viết một hàm kiểm tra độ dài dùng chung để raise DimensionError.',
+  },
+  {
+    id: 'ch8-temperature',
+    chapter: 8,
+    title: 'Temperature with a validating setter',
+    difficulty: 'easy',
+    statement: `Define a class \`Temperature\` in the getter / setter style from the lectures. The value is stored in degrees Celsius and may never go below absolute zero, **-273.15**.
+
+- \`Temperature(celsius=0)\` creates a temperature; raise \`ValueError\` if \`celsius < -273.15\`.
+- \`get_celsius()\` returns the stored value unchanged (no rounding, no conversion).
+- \`set_celsius(value)\` changes the value and returns nothing. If \`value < -273.15\` it raises \`ValueError\` and the old value is **kept**.
+- \`get_fahrenheit()\` returns \`celsius * 9 / 5 + 32\` (a number; the tests format it with \`"%.1f"\`).
+- \`str(t)\` is the Celsius value with exactly 1 digit after the decimal point, a space and \`C\`, e.g. \`25.0 C\`.
+
+**Example**
+
+\`\`\`python
+t = Temperature(25)
+print(t)                             # 25.0 C
+print("%.1f" % t.get_fahrenheit())   # 77.0
+try:
+    t.set_celsius(-300)
+except ValueError:
+    print("too cold")                # too cold
+print(t.get_celsius())               # 25
+\`\`\`
+
+**Constraints:** values are ints or floats.`,
+    starterCode: `class Temperature:
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 't = Temperature(25)\nprint(t)\nprint("%.1f" % t.get_fahrenheit())', expected: '25.0 C\n77.0' },
+      { code: "t = Temperature(25)\ntry:\n    t.set_celsius(-300)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(t.get_celsius())", expected: "<class 'ValueError'> was raised\n25" },
+    ],
+    hiddenTests: [
+      { code: 'print(Temperature())', expected: '0.0 C' },
+      { code: "try:\n    Temperature(-274)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class 'ValueError'> was raised" },
+      { code: 't = Temperature(-273.15)\nprint(t.get_celsius())', expected: '-273.15' },
+      { code: 't = Temperature(-40)\nprint("%.1f" % t.get_fahrenheit())', expected: '-40.0' },
+      { code: 't = Temperature(0)\nprint(t.set_celsius(100))\nprint(t)\nprint("%.1f" % t.get_fahrenheit())', expected: 'None\n100.0 C\n212.0' },
+      { code: 'a = Temperature(10)\nb = Temperature(20)\na.set_celsius(36.6)\nprint(a, b)', expected: '36.6 C 20.0 C' },
+      { code: "t = Temperature(5)\nfor v in [-273.16, -1000]:\n    try:\n        t.set_celsius(v)\n    except ValueError:\n        print('rejected')\nprint(t.get_celsius())", expected: 'rejected\nrejected\n5' },
+    ],
+    solution: `class Temperature:
+    def __init__(self, celsius=0):
+        self.set_celsius(celsius)       # reuse the check in the setter
+
+    def get_celsius(self):
+        return self.celsius
+
+    def set_celsius(self, value):
+        if value < -273.15:
+            raise ValueError("below absolute zero")
+        self.celsius = value
+
+    def get_fahrenheit(self):
+        return self.celsius * 9 / 5 + 32
+
+    def __str__(self):
+        return "%.1f C" % self.celsius
+`,
+    explanation: `### Ý tưởng
+Thuộc tính \`celsius\` chỉ được thay đổi qua setter \`set_celsius\`, nên mọi kiểm tra "không dưới độ không tuyệt đối" nằm ở **một chỗ duy nhất**. Ngay cả \`__init__\` cũng gọi setter, nhờ vậy giá trị sai bị chặn cả lúc tạo đối tượng lẫn lúc sửa.
+
+### Từng bước
+1. \`__init__(self, celsius=0)\` chỉ có một dòng \`self.set_celsius(celsius)\`: kiểm tra và gán đều do setter làm.
+2. \`set_celsius\`: \`if value < -273.15: raise ValueError(...)\`. Lệnh \`raise\` đứng **trước** \`self.celsius = value\`, nên khi lỗi thì giá trị cũ còn nguyên. Hàm không \`return\` nên trả về \`None\`.
+3. \`get_celsius\` trả về \`self.celsius\` đúng như đã lưu (\`25\` vẫn là \`25\`, không thành \`25.0\`).
+4. \`get_fahrenheit\` trả về \`self.celsius * 9 / 5 + 32\`; phép \`/\` cho kết quả \`float\`.
+5. \`__str__\` dùng \`"%.1f C" % self.celsius\` để có đúng 1 chữ số thập phân.
+
+\`\`\`python
+def set_celsius(self, value):
+    if value < -273.15:
+        raise ValueError("below absolute zero")
+    self.celsius = value      # chỉ chạy khi hợp lệ
+\`\`\`
+
+### Lỗi hay gặp
+- Gán \`self.celsius = value\` trước rồi mới kiểm tra: giá trị sai đã ghi đè giá trị cũ dù có ném lỗi.
+- \`print("error")\` thay vì \`raise ValueError\`: test không bắt được ngoại lệ nào.
+- Dùng \`<=\` thay vì \`<\`: đúng -273.15 bị từ chối nhầm.
+- Lưu sẵn \`float(celsius)\` hoặc làm tròn: \`get_celsius()\` in \`25.0\` thay vì \`25\`.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mọi phương thức.
+- Bộ nhớ: O(1) cho mỗi đối tượng.`,
+    hint: 'Let __init__ call set_celsius so the absolute-zero check is written only once, and raise before assigning so a bad value never replaces the old one.',
+  },
+  {
+    id: 'ch8-safe-divide',
+    chapter: 8,
+    title: 'Safe division with finally',
+    difficulty: 'easy',
+    statement: `Write a function \`safe_divide(a, b)\` that uses \`try\` / \`except\` / \`else\` / \`finally\`:
+
+- If \`a / b\` succeeds, **return** the result (do not print it).
+- If the division raises \`ZeroDivisionError\`, print \`Error: division by zero\` and return \`None\`.
+- If the division raises \`TypeError\` (for example one operand is a string or \`None\`), print \`Error: invalid operands\` and return \`None\`.
+- In **every** case the function prints \`Done\` as the last line it prints — put that in a \`finally\` block.
+
+Notice the order of the output: \`Done\` is printed by the function *before* the caller gets to print the returned value.
+
+**Example**
+
+\`\`\`python
+print(safe_divide(10, 4))
+# Done
+# 2.5
+print(safe_divide(1, 0))
+# Error: division by zero
+# Done
+# None
+\`\`\`
+
+**Constraints:** \`a\` and \`b\` can be any values; only \`ZeroDivisionError\` and \`TypeError\` need to be handled.`,
+    starterCode: `def safe_divide(a, b):
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'print(safe_divide(10, 4))', expected: 'Done\n2.5' },
+      { code: 'print(safe_divide(1, 0))', expected: 'Error: division by zero\nDone\nNone' },
+    ],
+    hiddenTests: [
+      { code: 'print(safe_divide("6", 2))', expected: 'Error: invalid operands\nDone\nNone' },
+      { code: 'print(safe_divide(0, 5))', expected: 'Done\n0.0' },
+      { code: 'print(safe_divide(7, -2))', expected: 'Done\n-3.5' },
+      { code: 'print(safe_divide(1.5, 0.0))', expected: 'Error: division by zero\nDone\nNone' },
+      { code: 'print(safe_divide(None, 3))', expected: 'Error: invalid operands\nDone\nNone' },
+      { code: 'r = safe_divide(9, 3)\nprint(r, type(r).__name__)', expected: 'Done\n3.0 float' },
+      { code: 'results = [safe_divide(a, b) for a, b in [(1, 2), (1, 0), ([], 1)]]\nprint(results)', expected: 'Done\nError: division by zero\nDone\nError: invalid operands\nDone\n[0.5, None, None]' },
+    ],
+    solution: `def safe_divide(a, b):
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        print("Error: division by zero")
+        return None
+    except TypeError:
+        print("Error: invalid operands")
+        return None
+    else:
+        return result
+    finally:
+        print("Done")
+`,
+    explanation: `### Ý tưởng
+Đặt **chỉ phép chia** vào \`try\`, mỗi loại lỗi có một khối \`except\` riêng, kết quả trả về trong \`else\` (chạy khi không có lỗi), và \`print("Done")\` trong \`finally\`. Khối \`finally\` luôn chạy, kể cả khi \`try\`/\`except\`/\`else\` đã gặp \`return\`: Python tạm giữ giá trị trả về, chạy \`finally\` rồi mới thật sự trả về.
+
+### Từng bước
+1. \`try: result = a / b\`: dòng duy nhất có thể ném lỗi.
+2. \`except ZeroDivisionError:\` in \`Error: division by zero\` rồi \`return None\` (\`1 / 0\` và \`1.5 / 0.0\` đều rơi vào đây).
+3. \`except TypeError:\` in \`Error: invalid operands\` rồi \`return None\` (\`"6" / 2\`, \`None / 3\`, \`[] / 1\`).
+4. \`else: return result\` chỉ chạy khi \`try\` không lỗi.
+5. \`finally: print("Done")\` chạy sau cùng ở cả ba nhánh, **trước** khi hàm trả quyền về cho lời gọi \`print(safe_divide(...))\`. Vì vậy \`Done\` luôn xuất hiện trước giá trị trả về.
+
+### Lỗi hay gặp
+- In \`Done\` ở cuối hàm (sau khối \`try\`) thay vì trong \`finally\`: các nhánh đã \`return\` sẽ bỏ qua dòng đó.
+- Viết \`return\` bên trong \`finally\`: nó **ghi đè** mọi giá trị trả về trước đó (hàm luôn trả về giá trị của \`finally\`).
+- Dùng một \`except Exception:\` chung: không phân biệt được hai thông báo lỗi khác nhau.
+- \`print(result)\` trong hàm thay vì \`return\`: đầu ra bị in hai lần hoặc thành \`None\`.
+
+### Độ phức tạp
+- Thời gian: O(1).
+- Bộ nhớ: O(1).`,
+    hint: 'Put only the division in try, one except per error type, return the result in else, and print("Done") in finally: finally runs even after a return.',
+  },
+  {
+    id: 'ch8-person-student',
+    chapter: 8,
+    title: 'Person and Student',
+    difficulty: 'easy',
+    statement: `Practise inheritance with \`super()\`.
+
+**\`Person\`**
+- \`Person(name, age)\` stores both values.
+- \`get_name()\` and \`get_age()\` return them.
+- \`birthday()\` adds 1 to the age (it returns nothing).
+- \`introduce()\` returns \`"Hi, I am <name>"\`.
+- \`str(p)\` is \`"<name> (<age>)"\`, e.g. \`Binh (40)\`.
+
+**\`Student(Person)\`**
+- \`Student(name, age, major)\` must call the parent constructor with \`super().__init__(...)\` and also store \`major\`.
+- \`get_major()\` returns the major.
+- \`introduce()\` is **overridden** and returns \`"Hi, I am <name> and I study <major>"\`.
+- \`str(s)\` is the parent's string followed by \` - <major>\`, e.g. \`An (19) - IT\`. Reuse the parent's version with \`super().__str__()\`.
+- \`birthday\`, \`get_name\` and \`get_age\` are inherited unchanged.
+
+**Example**
+
+\`\`\`python
+s = Student("An", 19, "IT")
+print(s)                   # An (19) - IT
+s.birthday()
+print(s.get_age())         # 20
+print(s.introduce())       # Hi, I am An and I study IT
+print(Person("Binh", 40))  # Binh (40)
+\`\`\`
+
+**Constraints:** methods return values; do not print inside them.`,
+    starterCode: `class Person:
+    # YOUR CODE HERE
+    pass
+
+
+class Student(Person):
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 's = Student("An", 19, "IT")\nprint(s)\ns.birthday()\nprint(s.get_age())\nprint(s.introduce())', expected: 'An (19) - IT\n20\nHi, I am An and I study IT' },
+      { code: 'p = Person("Binh", 40)\nprint(p)\nprint(p.introduce())', expected: 'Binh (40)\nHi, I am Binh' },
+    ],
+    hiddenTests: [
+      { code: 'p = Person("C", 1)\np.birthday()\np.birthday()\nprint(p, p.get_name())', expected: 'C (3) C' },
+      { code: 's = Student("D", 20, "Math")\nprint(s.get_name(), s.get_age(), s.get_major())', expected: 'D 20 Math' },
+      { code: 'print(isinstance(Student("a", 1, "b"), Person))\nprint(isinstance(Person("a", 1), Student))', expected: 'True\nFalse' },
+      { code: 'for x in [Person("P", 30), Student("S", 18, "CS")]:\n    print(x.introduce())', expected: 'Hi, I am P\nHi, I am S and I study CS' },
+      { code: 's = Student("E", 21, "AI")\ns.birthday()\nprint(s)', expected: 'E (22) - AI' },
+      { code: 'print(hasattr(Person("a", 1), "get_major"))\nprint(Person("a", 1).birthday())', expected: 'False\nNone' },
+      { code: 'a = Student("A", 18, "X")\nb = Student("B", 19, "Y")\na.birthday()\nprint(a, "|", b)', expected: 'A (19) - X | B (19) - Y' },
+    ],
+    solution: `class Person:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def get_name(self):
+        return self.name
+
+    def get_age(self):
+        return self.age
+
+    def birthday(self):
+        self.age += 1
+
+    def introduce(self):
+        return "Hi, I am " + self.name
+
+    def __str__(self):
+        return self.name + " (" + str(self.age) + ")"
+
+
+class Student(Person):
+    def __init__(self, name, age, major):
+        super().__init__(name, age)
+        self.major = major
+
+    def get_major(self):
+        return self.major
+
+    def introduce(self):
+        return "Hi, I am " + self.name + " and I study " + self.major
+
+    def __str__(self):
+        return super().__str__() + " - " + self.major
+`,
+    explanation: `### Ý tưởng
+\`Student\` **là một** \`Person\` có thêm ngành học. Phần chung (tên, tuổi, \`birthday\`, getter) viết một lần ở \`Person\`; \`Student\` chỉ thêm \`major\`, ghi đè \`introduce\` và mở rộng \`__str__\` bằng cách gọi lại phiên bản của lớp cha qua \`super()\`.
+
+### Từng bước
+1. \`Person.__init__\` lưu \`self.name\`, \`self.age\`; \`get_name\`, \`get_age\` trả về chúng; \`birthday\` làm \`self.age += 1\`.
+2. \`Person.introduce\` trả về \`"Hi, I am " + self.name\`; \`Person.__str__\` trả về \`self.name + " (" + str(self.age) + ")"\`.
+3. \`Student.__init__\` gọi \`super().__init__(name, age)\` để lớp cha tạo \`name\`, \`age\`, rồi mới gán \`self.major = major\`.
+4. \`Student.introduce\` ghi đè hoàn toàn phiên bản của cha.
+5. \`Student.__str__\` trả về \`super().__str__() + " - " + self.major\`: dùng lại định dạng \`"An (19)"\` của cha thay vì viết lại.
+6. Khi gọi \`s.birthday()\` trên một \`Student\`, Python không thấy \`birthday\` trong \`Student\` nên tìm lên \`Person\` và chạy phương thức đó.
+
+### Lỗi hay gặp
+- Quên \`super().__init__(name, age)\`: đối tượng \`Student\` không có \`self.name\`, gọi \`introduce\` gây \`AttributeError\`.
+- Viết \`Person.__init__(name, age)\` (thiếu \`self\`): sai số tham số; nếu gọi qua tên lớp thì phải là \`Person.__init__(self, name, age)\`.
+- Trong \`Student.__str__\` gọi \`str(self)\` thay vì \`super().__str__()\`: đệ quy vô hạn (\`RecursionError\`).
+- Viết lại \`birthday\` hay getter trong \`Student\`: không sai nhưng thừa, mất ý nghĩa của kế thừa.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mọi phương thức.
+- Bộ nhớ: O(1) cho mỗi đối tượng.`,
+    hint: 'In Student.__init__ call super().__init__(name, age) before setting self.major; in Student.__str__ return super().__str__() + " - " + self.major.',
+  },
+  {
+    id: 'ch8-inventory',
+    chapter: 8,
+    title: 'Shop inventory',
+    difficulty: 'medium',
+    statement: `\`OutOfStockError\` is given (only used for raising). Write a class \`Inventory\` that tracks the quantity and unit price of each item:
+
+- \`Inventory()\` starts empty.
+- \`add_item(name, qty, price)\` — raise \`ValueError\` if \`qty <= 0\` or \`price < 0\` (a price of 0 is allowed). If the item is new, store it; if it already exists, **add** \`qty\` to its quantity and **replace** its price with the new one.
+- \`remove_item(name, qty)\` — checks in this order: unknown item → \`KeyError\`; \`qty <= 0\` → \`ValueError\`; \`qty\` larger than the stock → \`OutOfStockError\`. A failed call changes nothing. When the stock of an item reaches 0, the item is removed completely.
+- \`quantity(name)\` returns the current quantity (\`0\` for an unknown item).
+- \`total_value()\` **returns** the sum of \`qty * price\` over all items (\`0\` when empty; the tests format it with \`"%.2f"\`).
+- \`report()\` **prints** one line per item, ordered by name, in the format \`<name>: <qty> x <price>\` with the price shown with exactly 2 digits after the decimal point. If the inventory is empty it prints \`(empty)\`. It returns nothing.
+
+**Example**
+
+\`\`\`python
+inv = Inventory()
+inv.add_item("pen", 10, 0.5)
+inv.add_item("book", 2, 12)
+inv.remove_item("pen", 4)
+inv.report()
+# book: 2 x 12.00
+# pen: 6 x 0.50
+print("%.2f" % inv.total_value())   # 27.00
+\`\`\`
+
+**Constraints:** quantities are ints; prices are ints or floats; at most 100 items.`,
+    starterCode: `class OutOfStockError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class Inventory:
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'inv = Inventory()\ninv.add_item("pen", 10, 0.5)\ninv.add_item("book", 2, 12)\ninv.remove_item("pen", 4)\ninv.report()\nprint("%.2f" % inv.total_value())', expected: 'book: 2 x 12.00\npen: 6 x 0.50\n27.00' },
+      { code: "inv = Inventory()\ninv.add_item('pen', 3, 1)\ntry:\n    inv.remove_item('pen', 5)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(inv.quantity('pen'))", expected: "<class '__main__.OutOfStockError'> was raised\n3" },
+    ],
+    hiddenTests: [
+      { code: 'inv = Inventory()\ninv.report()\nprint(inv.total_value())\nprint(inv.quantity("nothing"))', expected: '(empty)\n0\n0' },
+      { code: "inv = Inventory()\ntry:\n    inv.remove_item('ghost', 1)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class 'KeyError'> was raised" },
+      { code: "inv = Inventory()\nfor args in [('a', 0, 1), ('a', -2, 1), ('a', 1, -0.5)]:\n    try:\n        inv.add_item(*args)\n    except Exception as e:\n        print(str(type(e)) + ' was raised')\ninv.report()", expected: "<class 'ValueError'> was raised\n<class 'ValueError'> was raised\n<class 'ValueError'> was raised\n(empty)" },
+      { code: "inv = Inventory()\ninv.add_item('a', 5, 2)\ntry:\n    inv.remove_item('a', 0)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(inv.quantity('a'))", expected: "<class 'ValueError'> was raised\n5" },
+      { code: "inv = Inventory()\ninv.add_item('cup', 2, 3)\ninv.add_item('cup', 3, 4)\nprint(inv.quantity('cup'))\ninv.report()", expected: '5\ncup: 5 x 4.00' },
+      { code: "inv = Inventory()\ninv.add_item('a', 2, 1)\ninv.add_item('b', 1, 1)\ninv.remove_item('a', 2)\nprint(inv.quantity('a'))\ninv.report()", expected: '0\nb: 1 x 1.00' },
+      { code: "inv = Inventory()\ninv.add_item('a', 1, 1)\ninv.remove_item('a', 1)\ntry:\n    inv.remove_item('a', 1)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class 'KeyError'> was raised" },
+      { code: 'inv = Inventory()\ninv.add_item("z", 1, 0)\ninv.add_item("m", 3, 1.25)\ninv.add_item("b", 4, 2.5)\ninv.report()\nprint("%.2f" % inv.total_value())', expected: 'b: 4 x 2.50\nm: 3 x 1.25\nz: 1 x 0.00\n13.75' },
+      { code: 'inv = Inventory()\ninv.add_item("x", 1, 1)\nr = inv.report()\nprint(r)', expected: 'x: 1 x 1.00\nNone' },
+    ],
+    solution: `class OutOfStockError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class Inventory:
+    def __init__(self):
+        self.items = {}   # name -> [quantity, price]
+
+    def add_item(self, name, qty, price):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        if price < 0:
+            raise ValueError("price must be >= 0")
+        if name in self.items:
+            self.items[name][0] += qty
+            self.items[name][1] = price
+        else:
+            self.items[name] = [qty, price]
+
+    def remove_item(self, name, qty):
+        if name not in self.items:
+            raise KeyError(name)
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        stock = self.items[name][0]
+        if qty > stock:
+            raise OutOfStockError(name)
+        if qty == stock:
+            del self.items[name]
+        else:
+            self.items[name][0] -= qty
+
+    def quantity(self, name):
+        if name in self.items:
+            return self.items[name][0]
+        return 0
+
+    def total_value(self):
+        total = 0
+        for qty, price in self.items.values():
+            total += qty * price
+        return total
+
+    def report(self):
+        if not self.items:
+            print("(empty)")
+            return
+        for name in sorted(self.items):
+            qty, price = self.items[name]
+            print("%s: %d x %.2f" % (name, qty, price))
+`,
+    explanation: `### Ý tưởng
+Lưu kho trong một dict \`self.items\` ánh xạ **tên → [số lượng, đơn giá]**. Mỗi phương thức sửa dữ liệu đều kiểm tra lỗi theo đúng thứ tự đề cho và \`raise\` trước khi đụng vào dict. Đề phân biệt rõ phương thức **trả về** (\`quantity\`, \`total_value\`) và phương thức **in ra** (\`report\`).
+
+### Từng bước
+1. \`__init__\` tạo \`self.items = {}\` riêng cho mỗi kho.
+2. \`add_item\`: \`qty <= 0\` hoặc \`price < 0\` → \`ValueError\`. Nếu \`name in self.items\` thì cộng số lượng \`self.items[name][0] += qty\` và thay giá \`self.items[name][1] = price\`; ngược lại tạo mới \`[qty, price]\`.
+3. \`remove_item\` kiểm tra lần lượt: \`name not in self.items\` → \`KeyError\`; \`qty <= 0\` → \`ValueError\`; \`qty > stock\` → \`OutOfStockError\`. Nếu lấy đúng hết hàng (\`qty == stock\`) thì \`del self.items[name]\`, còn lại trừ số lượng.
+4. \`quantity\` trả về \`self.items[name][0]\` hoặc \`0\` khi không có.
+5. \`total_value\` duyệt \`for qty, price in self.items.values()\` (mở gói list hai phần tử) và cộng dồn \`qty * price\`.
+6. \`report\`: kho rỗng thì in \`(empty)\` rồi \`return\`; ngược lại duyệt \`sorted(self.items)\` (sắp xếp theo khoá) và in bằng \`"%s: %d x %.2f"\`.
+
+### Lỗi hay gặp
+- Khi thêm mặt hàng đã có lại ghi đè số lượng (\`self.items[name] = [qty, price]\`): mất số hàng cũ.
+- Không xoá mặt hàng khi số lượng về 0: \`report\` in ra dòng \`a: 0 x ...\` và lần xoá tiếp theo ném \`OutOfStockError\` thay vì \`KeyError\`.
+- \`report\` trả về chuỗi thay vì \`print\`: test không thấy gì được in.
+- Dùng \`qty >= stock\` làm điều kiện hết hàng: lấy đúng toàn bộ số hàng còn lại bị từ chối nhầm.
+
+### Độ phức tạp
+- Thời gian: \`add_item\`, \`remove_item\`, \`quantity\` O(1); \`total_value\` O(n); \`report\` O(n log n) do sắp xếp.
+- Bộ nhớ: O(n) với n mặt hàng.`,
+    hint: 'Store a dict name -> [qty, price]. Check the error conditions in the given order before changing anything; report() loops over sorted(self.items) and prints with "%s: %d x %.2f".',
+  },
+  {
+    id: 'ch8-validate-records',
+    chapter: 8,
+    title: 'Validating records with custom exceptions',
+    difficulty: 'medium',
+    statement: `Read \`"name,age"\` records and report problems with your own exception hierarchy.
+
+**Exceptions** (\`ValidationError\` is given)
+- \`ValidationError(Exception)\` — base class of every validation problem.
+- \`EmptyNameError(ValidationError)\` — raised with the message \`name is empty\`.
+- \`InvalidAgeError(ValidationError)\` — its constructor is \`InvalidAgeError(value)\`: it stores \`value\` in the attribute \`self.value\` and its message (\`str(e)\`) is \`invalid age: <value>\`. Pass the message to the parent constructor with \`super().__init__(...)\`.
+
+**\`parse_person(line)\`** returns a tuple \`(name, age)\`:
+1. If \`line\` has no comma, raise \`ValidationError("missing comma")\`.
+2. Split at the **first** comma; strip spaces from both parts.
+3. If the name is empty, raise \`EmptyNameError\`.
+4. If the age text cannot be converted with \`int(...)\`, or the age is not between 0 and 150 inclusive, raise \`InvalidAgeError(age_text)\` where \`age_text\` is the stripped text.
+
+**\`load_people(lines)\`** returns the list of tuples for the valid lines, in order. For each invalid line it prints \`line <i>: <ExceptionClassName>: <message>\` (\`i\` starts at 1) and keeps going. It catches **only** \`ValidationError\` (which also covers its subclasses).
+
+**Example**
+
+\`\`\`python
+print(parse_person("An, 20"))      # ('An', 20)
+people = load_people(["Lan,19", "Bo,abc", ",5"])
+# line 2: InvalidAgeError: invalid age: abc
+# line 3: EmptyNameError: name is empty
+print(people)                      # [('Lan', 19)]
+\`\`\`
+
+**Constraints:** every line is a string; at most 100 lines.`,
+    starterCode: `class ValidationError(Exception):
+    pass  # base class for every validation problem (given)
+
+
+class EmptyNameError(ValidationError):
+    # YOUR CODE HERE
+    pass
+
+
+class InvalidAgeError(ValidationError):
+    # YOUR CODE HERE
+    pass
+
+
+def parse_person(line):
+    # YOUR CODE HERE
+    pass
+
+
+def load_people(lines):
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'print(parse_person("An, 20"))\npeople = load_people(["Lan,19", "Bo,abc", ",5"])\nprint(people)', expected: "('An', 20)\nline 2: InvalidAgeError: invalid age: abc\nline 3: EmptyNameError: name is empty\n[('Lan', 19)]" },
+      { code: "try:\n    parse_person('Bo,-1')\nexcept ValidationError as e:\n    print(type(e).__name__, e.value, e)", expected: 'InvalidAgeError -1 invalid age: -1' },
+    ],
+    hiddenTests: [
+      { code: 'print(issubclass(EmptyNameError, ValidationError), issubclass(InvalidAgeError, ValidationError), issubclass(ValidationError, Exception))', expected: 'True True True' },
+      { code: "try:\n    parse_person('Bo')\nexcept Exception as e:\n    print(type(e).__name__ + ': ' + str(e))", expected: 'ValidationError: missing comma' },
+      { code: 'print(parse_person("  Mai  ,  150 "))\nprint(parse_person("Tu,0"))', expected: "('Mai', 150)\n('Tu', 0)" },
+      { code: "for line in ['A,151', 'A,1.5', 'A,1,2', 'A,']:\n    try:\n        parse_person(line)\n    except InvalidAgeError as e:\n        print(repr(e.value), str(e))", expected: "'151' invalid age: 151\n'1.5' invalid age: 1.5\n'1,2' invalid age: 1,2\n'' invalid age:" },
+      { code: "try:\n    parse_person('   , 30')\nexcept EmptyNameError as e:\n    print('empty:', e)", expected: 'empty: name is empty' },
+      { code: 'print(load_people([]))\nprint(load_people(["x,1", "y,2"]))', expected: "[]\n[('x', 1), ('y', 2)]" },
+      { code: 'r = load_people(["no comma", "ok,7", ",", "z,999"])\nprint(r)', expected: "line 1: ValidationError: missing comma\nline 3: EmptyNameError: name is empty\nline 4: InvalidAgeError: invalid age: 999\n[('ok', 7)]" },
+      { code: 'e = InvalidAgeError(42)\nprint(e.value, e)\nprint(isinstance(e, ValidationError))', expected: '42 invalid age: 42\nTrue' },
+    ],
+    solution: `class ValidationError(Exception):
+    pass  # base class for every validation problem (given)
+
+
+class EmptyNameError(ValidationError):
+    pass
+
+
+class InvalidAgeError(ValidationError):
+    def __init__(self, value):
+        super().__init__("invalid age: " + str(value))
+        self.value = value
+
+
+def parse_person(line):
+    if "," not in line:
+        raise ValidationError("missing comma")
+    name, age_text = line.split(",", 1)
+    name = name.strip()
+    age_text = age_text.strip()
+    if name == "":
+        raise EmptyNameError("name is empty")
+    try:
+        age = int(age_text)
+    except ValueError:
+        raise InvalidAgeError(age_text)
+    if age < 0 or age > 150:
+        raise InvalidAgeError(age_text)
+    return name, age
+
+
+def load_people(lines):
+    people = []
+    for i, line in enumerate(lines, 1):
+        try:
+            people.append(parse_person(line))
+        except ValidationError as e:
+            print("line %d: %s: %s" % (i, type(e).__name__, e))
+    return people
+`,
+    explanation: `### Ý tưởng
+Tự định nghĩa một **cây ngoại lệ**: \`ValidationError\` là gốc, hai lớp con mô tả từng loại lỗi cụ thể. Hàm \`parse_person\` chỉ việc \`raise\` đúng loại; hàm \`load_people\` bắt một lần bằng \`except ValidationError\`, vì khối \`except\` của lớp cha bắt được mọi lớp con. Lỗi \`ValueError\` của \`int()\` được "dịch" sang \`InvalidAgeError\` cho thống nhất.
+
+### Từng bước
+1. \`EmptyNameError\` chỉ cần \`pass\`: thông điệp được truyền khi \`raise EmptyNameError("name is empty")\`.
+2. \`InvalidAgeError.__init__(self, value)\` gọi \`super().__init__("invalid age: " + str(value))\` để \`str(e)\` ra đúng thông điệp, rồi lưu \`self.value = value\`.
+3. \`parse_person\`: không có \`","\` → \`raise ValidationError("missing comma")\`. \`line.split(",", 1)\` tách tại dấu phẩy **đầu tiên** (\`"A,1,2"\` cho tuổi \`"1,2"\`). Hai phần được \`strip()\`.
+4. Tên rỗng → \`EmptyNameError\` (kiểm tra tên trước tuổi, nên dòng \`","\` báo lỗi tên).
+5. \`try: age = int(age_text)\` / \`except ValueError: raise InvalidAgeError(age_text)\`; sau đó kiểm tra khoảng \`0..150\`, sai cũng ném \`InvalidAgeError(age_text)\`.
+6. \`load_people\`: \`enumerate(lines, 1)\` cho số dòng từ 1; trong \`try\` thêm kết quả vào list, \`except ValidationError as e\` in \`"line %d: %s: %s" % (i, type(e).__name__, e)\` rồi đi tiếp.
+
+\`\`\`python
+class InvalidAgeError(ValidationError):
+    def __init__(self, value):
+        super().__init__("invalid age: " + str(value))
+        self.value = value
+\`\`\`
+
+### Lỗi hay gặp
+- Cho \`EmptyNameError\` kế thừa \`Exception\` thay vì \`ValidationError\`: \`load_people\` không bắt được nó và chương trình dừng.
+- Quên \`super().__init__(...)\` trong \`InvalidAgeError\`: \`str(e)\` ra chuỗi rỗng thay vì \`invalid age: ...\`.
+- \`line.split(",")\` không giới hạn: dòng có hai dấu phẩy làm việc gán \`name, age_text = ...\` ném \`ValueError\` lạ.
+- \`load_people\` bắt \`except Exception\`: vẫn qua test nhưng che giấu các bug thật (ví dụ lỗi đánh máy tên biến).
+
+### Độ phức tạp
+- Thời gian: O(L) cho mỗi dòng độ dài L; \`load_people\` O(tổng độ dài các dòng).
+- Bộ nhớ: O(k) cho list k bản ghi hợp lệ.`,
+    hint: 'Make both new classes inherit from ValidationError. In InvalidAgeError.__init__ call super().__init__("invalid age: " + str(value)) and keep self.value. Convert int() failures with except ValueError: raise InvalidAgeError(age_text).',
+  },
+  {
+    id: 'ch8-duration',
+    chapter: 8,
+    title: 'Duration with comparison operators',
+    difficulty: 'medium',
+    statement: `Write a class \`Duration\` that represents a length of time.
+
+- \`Duration(hours=0, minutes=0, seconds=0)\` — raise \`ValueError\` if any argument is negative. Values do not have to be "normal": \`Duration(0, 90)\` is 1 hour 30 minutes.
+- \`total_seconds()\` returns the whole length in seconds (an int).
+- \`a + b\` returns a **new** \`Duration\`.
+- \`a - b\` returns a **new** \`Duration\`; raise \`ValueError\` if \`b\` is longer than \`a\`.
+- \`a == b\` and \`a < b\` compare the lengths. (With \`__eq__\` and \`__lt__\` defined, \`!=\`, \`>\`, \`sorted()\`, \`min()\` and \`max()\` also work.)
+- \`str(d)\` is \`H:MM:SS\`: the hours with no padding (they may exceed 24), then minutes and seconds with 2 digits each, e.g. \`1:02:03\`, \`0:00:00\`, \`25:00:00\`.
+
+**Example**
+
+\`\`\`python
+a = Duration(1, 30)
+b = Duration(minutes=45, seconds=30)
+print(a + b)                          # 2:15:30
+print(a - b)                          # 0:44:30
+print(b < a, a == Duration(0, 90))    # True True
+\`\`\`
+
+**Constraints:** all arguments are ints.`,
+    starterCode: `class Duration:
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'a = Duration(1, 30)\nb = Duration(minutes=45, seconds=30)\nprint(a + b)\nprint(a - b)\nprint(b < a, a == Duration(0, 90))', expected: '2:15:30\n0:44:30\nTrue True' },
+      { code: "try:\n    Duration(0, 1) - Duration(0, 2)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class 'ValueError'> was raised" },
+    ],
+    hiddenTests: [
+      { code: 'print(Duration())\nprint(Duration(seconds=3661))\nprint(Duration(25))', expected: '0:00:00\n1:01:01\n25:00:00' },
+      { code: 'print(Duration(0, 0, 59) + Duration(0, 0, 1))\nprint(Duration(0, 59, 59) + Duration(seconds=1))', expected: '0:01:00\n1:00:00' },
+      { code: 'print(Duration(2, 5, 7).total_seconds())', expected: '7507' },
+      { code: "for args in [(-1, 0, 0), (0, -1, 0), (0, 0, -5)]:\n    try:\n        Duration(*args)\n    except Exception as e:\n        print(str(type(e)) + ' was raised')", expected: "<class 'ValueError'> was raised\n<class 'ValueError'> was raised\n<class 'ValueError'> was raised" },
+      { code: 'ds = [Duration(0, 10), Duration(1), Duration(seconds=30), Duration(0, 0, 600)]\nprint(*sorted(ds))\nprint(max(ds), min(ds))', expected: '0:00:30 0:10:00 0:10:00 1:00:00\n1:00:00 0:00:30' },
+      { code: 'a = Duration(0, 5)\nb = Duration(0, 5)\nprint(a == b, a != b, a < b, a > b)', expected: 'True False False False' },
+      { code: 'a = Duration(1)\nb = Duration(0, 1)\nc = a + b\nprint(a, b, c)\nprint(a - a)', expected: '1:00:00 0:01:00 1:01:00\n0:00:00' },
+      { code: 'print(Duration(0, 120) == Duration(2), Duration(0, 0, 1) < Duration(0, 0, 0))', expected: 'True False' },
+    ],
+    solution: `class Duration:
+    def __init__(self, hours=0, minutes=0, seconds=0):
+        if hours < 0 or minutes < 0 or seconds < 0:
+            raise ValueError("negative duration")
+        self.total = hours * 3600 + minutes * 60 + seconds
+
+    def total_seconds(self):
+        return self.total
+
+    def __add__(self, other):
+        return Duration(seconds=self.total + other.total)
+
+    def __sub__(self, other):
+        if other.total > self.total:
+            raise ValueError("result would be negative")
+        return Duration(seconds=self.total - other.total)
+
+    def __eq__(self, other):
+        return self.total == other.total
+
+    def __lt__(self, other):
+        return self.total < other.total
+
+    def __str__(self):
+        h = self.total // 3600
+        m = self.total % 3600 // 60
+        s = self.total % 60
+        return "%d:%02d:%02d" % (h, m, s)
+`,
+    explanation: `### Ý tưởng
+Thay vì lưu ba số giờ/phút/giây (phải tự xử lý "nhớ" khi cộng), ta lưu **một số duy nhất**: tổng số giây \`self.total\`. Cộng, trừ, so sánh trở thành phép toán trên số nguyên; chỉ khi in ra mới đổi ngược về \`H:MM:SS\` bằng \`//\` và \`%\`.
+
+### Từng bước
+1. \`__init__\`: nếu có đối số âm → \`ValueError\`; ngược lại \`self.total = hours * 3600 + minutes * 60 + seconds\` (nên \`Duration(0, 90)\` tự thành 5400 giây).
+2. \`total_seconds\` trả về \`self.total\`.
+3. \`__add__\` tạo \`Duration(seconds=self.total + other.total)\`: đối tượng **mới**, hai toán hạng không đổi.
+4. \`__sub__\` kiểm tra \`other.total > self.total\` → \`ValueError\`, rồi tạo \`Duration\` mới từ hiệu.
+5. \`__eq__\` và \`__lt__\` so sánh \`self.total\`. Python tự suy ra \`!=\` từ \`__eq__\`; với \`a > b\` nó thử \`b < a\`, và \`sorted\`/\`min\`/\`max\` chỉ cần \`<\`.
+6. \`__str__\`: \`h = total // 3600\`, \`m = total % 3600 // 60\`, \`s = total % 60\`, định dạng \`"%d:%02d:%02d"\` (\`%02d\` thêm số 0 đằng trước).
+
+\`\`\`python
+print("%d:%02d:%02d" % (1, 2, 3))   # 1:02:03
+\`\`\`
+
+### Lỗi hay gặp
+- Lưu riêng giờ/phút/giây rồi cộng từng phần: \`0:59:59 + 0:00:01\` ra \`0:59:60\` thay vì \`1:00:00\`.
+- Quên \`%02d\`: in \`1:2:3\` thay vì \`1:02:03\`.
+- Không định nghĩa \`__lt__\`: \`sorted(ds)\` và \`b < a\` gây \`TypeError\`.
+- \`__add__\` sửa \`self.total += ...\` rồi \`return self\`: \`a + b\` làm thay đổi \`a\`.
+
+### Độ phức tạp
+- Thời gian: O(1) cho mỗi phép toán; sắp xếp n khoảng thời gian là O(n log n).
+- Bộ nhớ: O(1) cho mỗi đối tượng.`,
+    hint: 'Store one number, the total seconds, and convert back with // and % only in __str__. Defining __eq__ and __lt__ is enough for ==, !=, <, >, sorted(), min() and max().',
+  },
+  {
+    id: 'ch8-course',
+    chapter: 8,
+    title: 'Course enrollment',
+    difficulty: 'medium',
+    statement: `\`CourseFullError\` and \`NotEnrolledError\` are given (only used for raising). Write a class \`Course\`:
+
+- \`Course(code, capacity)\` starts with no students and no grades.
+- \`enroll(student_id)\` — checks in this order: already enrolled → \`ValueError\`; course full (number of students \`== capacity\`) → \`CourseFullError\`.
+- \`drop(student_id)\` — not enrolled → \`NotEnrolledError\`; otherwise remove the student **and their grade** (if any).
+- \`set_grade(student_id, grade)\` — not enrolled → \`NotEnrolledError\`; grade outside \`0..10\` (inclusive) → \`ValueError\`. Setting a grade again replaces the old one.
+- \`average()\` returns the average of the grades given so far as a float, or \`None\` when no student has a grade (the tests format it with \`"%.2f"\`).
+- \`ranking()\` returns a list of \`(student_id, grade)\` tuples for students that have a grade, sorted by grade from **highest to lowest**; equal grades are ordered by \`student_id\` ascending.
+- \`len(c)\` is the number of enrolled students.
+- \`str(c)\` is \`"<code> (<enrolled>/<capacity>)"\`, e.g. \`IT1110E (2/40)\`.
+
+**Example**
+
+\`\`\`python
+c = Course("IT1110E", 2)
+c.enroll("s1")
+c.enroll("s2")
+c.set_grade("s1", 8)
+c.set_grade("s2", 9.5)
+print(c)                       # IT1110E (2/2)
+print(c.ranking())             # [('s2', 9.5), ('s1', 8)]
+print("%.2f" % c.average())    # 8.75
+\`\`\`
+
+**Constraints:** student ids are strings; grades are ints or floats; \`1 <= capacity <= 200\`.`,
+    starterCode: `class CourseFullError(Exception):
+    pass  # only used for raising
+
+
+class NotEnrolledError(Exception):
+    pass  # only used for raising
+
+
+class Course:
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'c = Course("IT1110E", 2)\nc.enroll("s1")\nc.enroll("s2")\nc.set_grade("s1", 8)\nc.set_grade("s2", 9.5)\nprint(c)\nprint(c.ranking())\nprint("%.2f" % c.average())', expected: "IT1110E (2/2)\n[('s2', 9.5), ('s1', 8)]\n8.75" },
+      { code: "c = Course('C', 1)\nc.enroll('a')\ntry:\n    c.enroll('b')\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(len(c))", expected: "<class '__main__.CourseFullError'> was raised\n1" },
+    ],
+    hiddenTests: [
+      { code: 'c = Course("X", 3)\nprint(c, len(c))\nprint(c.average())\nprint(c.ranking())', expected: 'X (0/3) 0\nNone\n[]' },
+      { code: "c = Course('C', 1)\nc.enroll('a')\ntry:\n    c.enroll('a')\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class 'ValueError'> was raised" },
+      { code: "c = Course('C', 5)\ntry:\n    c.set_grade('ghost', 5)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\ntry:\n    c.drop('ghost')\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class '__main__.NotEnrolledError'> was raised\n<class '__main__.NotEnrolledError'> was raised" },
+      { code: "c = Course('C', 5)\nc.enroll('a')\nfor g in [-1, 10.5, 11]:\n    try:\n        c.set_grade('a', g)\n    except Exception as e:\n        print(str(type(e)) + ' was raised')\nc.set_grade('a', 0)\nc.set_grade('a', 10)\nprint(c.ranking())", expected: "<class 'ValueError'> was raised\n<class 'ValueError'> was raised\n<class 'ValueError'> was raised\n[('a', 10)]" },
+      { code: "c = Course('C', 5)\nfor s in ['b', 'a', 'c', 'd']:\n    c.enroll(s)\nc.set_grade('b', 7)\nc.set_grade('a', 7)\nc.set_grade('c', 9)\nprint(c.ranking())\nprint('%.2f' % c.average())", expected: "[('c', 9), ('a', 7), ('b', 7)]\n7.67" },
+      { code: "c = Course('C', 2)\nc.enroll('a')\nc.enroll('b')\nc.set_grade('a', 4)\nc.drop('a')\nc.enroll('z')\nprint(c, c.ranking(), c.average())", expected: 'C (2/2) [] None' },
+      { code: "c = Course('C', 2)\nc.enroll('a')\nc.set_grade('a', 5)\nc.set_grade('a', 6)\nprint(c.ranking(), c.average())", expected: "[('a', 6)] 6.0" },
+      { code: 'x = Course("A", 2)\ny = Course("B", 2)\nx.enroll("s")\nprint(len(x), len(y))', expected: '1 0' },
+      { code: "c = Course('C', 1)\nc.enroll('a')\nc.set_grade('a', 9)\nc.drop('a')\nc.enroll('a')\nprint(c.ranking(), len(c))", expected: '[] 1' },
+    ],
+    solution: `class CourseFullError(Exception):
+    pass  # only used for raising
+
+
+class NotEnrolledError(Exception):
+    pass  # only used for raising
+
+
+class Course:
+    def __init__(self, code, capacity):
+        self.code = code
+        self.capacity = capacity
+        self.students = []   # enrolled student ids
+        self.grades = {}     # student id -> grade
+
+    def enroll(self, student_id):
+        if student_id in self.students:
+            raise ValueError("already enrolled")
+        if len(self.students) >= self.capacity:
+            raise CourseFullError(self.code)
+        self.students.append(student_id)
+
+    def drop(self, student_id):
+        if student_id not in self.students:
+            raise NotEnrolledError(student_id)
+        self.students.remove(student_id)
+        self.grades.pop(student_id, None)
+
+    def set_grade(self, student_id, grade):
+        if student_id not in self.students:
+            raise NotEnrolledError(student_id)
+        if grade < 0 or grade > 10:
+            raise ValueError("grade must be between 0 and 10")
+        self.grades[student_id] = grade
+
+    def average(self):
+        if not self.grades:
+            return None
+        return sum(self.grades.values()) / len(self.grades)
+
+    def ranking(self):
+        return sorted(self.grades.items(), key=lambda p: (-p[1], p[0]))
+
+    def __len__(self):
+        return len(self.students)
+
+    def __str__(self):
+        return "%s (%d/%d)" % (self.code, len(self.students), self.capacity)
+`,
+    explanation: `### Ý tưởng
+Một lớp học phần cần hai cấu trúc: list \`self.students\` (ai đang đăng ký) và dict \`self.grades\` (ai đã có điểm, điểm bao nhiêu). Mọi thao tác kiểm tra lỗi trước rồi mới sửa hai cấu trúc này; \`drop\` phải xoá ở **cả hai** để không còn điểm "mồ côi".
+
+### Từng bước
+1. \`__init__\` lưu \`code\`, \`capacity\` và tạo \`self.students = []\`, \`self.grades = {}\` riêng cho mỗi lớp.
+2. \`enroll\`: đã có trong list → \`ValueError\` (kiểm tra trước, nên lớp đầy mà đăng ký trùng vẫn ra \`ValueError\`); \`len(self.students) >= self.capacity\` → \`CourseFullError\`; ngược lại \`append\`.
+3. \`drop\`: không có → \`NotEnrolledError\`; ngược lại \`self.students.remove(student_id)\` và \`self.grades.pop(student_id, None)\` (đối số \`None\` giúp không lỗi khi sinh viên chưa có điểm).
+4. \`set_grade\`: chưa đăng ký → \`NotEnrolledError\`; ngoài \`0..10\` → \`ValueError\`; ngược lại gán \`self.grades[student_id] = grade\` (gán lại thì ghi đè).
+5. \`average\`: dict rỗng → \`None\`; ngược lại \`sum(self.grades.values()) / len(self.grades)\`.
+6. \`ranking\`: \`sorted(self.grades.items(), key=lambda p: (-p[1], p[0]))\`. Khoá là tuple: điểm đổi dấu để sắp **giảm dần**, rồi mã sinh viên tăng dần khi bằng điểm.
+7. \`__len__\` trả về số sinh viên; \`__str__\` dùng \`"%s (%d/%d)"\`.
+
+### Lỗi hay gặp
+- \`drop\` chỉ xoá khỏi list mà quên dict điểm: \`ranking()\` và \`average()\` vẫn tính sinh viên đã rút.
+- \`sorted(..., reverse=True)\` theo cả tuple: điểm bằng nhau thì mã sinh viên cũng bị sắp ngược (\`'b'\` trước \`'a'\`).
+- Kiểm tra lớp đầy trước khi kiểm tra trùng: sai thứ tự đề yêu cầu.
+- \`average()\` chia cho \`len(self.students)\`: sinh viên chưa có điểm bị tính như điểm 0.
+
+### Độ phức tạp
+- Thời gian: \`enroll\`, \`drop\`, \`set_grade\` O(n) do tìm trong list; \`average\` O(n); \`ranking\` O(n log n).
+- Bộ nhớ: O(n) với n sinh viên.`,
+    hint: 'Keep self.students (a list) and self.grades (a dict) in __init__, and remove from both in drop(). sorted(..., key=lambda p: (-p[1], p[0])) gives grade descending, then id ascending.',
+  },
+  {
+    id: 'ch8-vehicle-rental',
+    chapter: 8,
+    title: 'Vehicle rental shop',
+    difficulty: 'hard',
+    statement: `Complete this vehicle-rental system (a "Prac 5" style exercise). The exceptions \`InvalidValueError\` and \`VehicleNotAvailableError\` and the **abstract** base class \`Vehicle\` are given — do not change them.
+
+\`Vehicle(plate, daily_rate)\` raises \`InvalidValueError\` if \`daily_rate <= 0\`, and stores \`plate\`, \`daily_rate\` and \`rented = False\`. \`str(v)\` is \`"<ClassName> <plate>"\`. Its abstract method \`rental_cost(days)\` must be implemented by every subclass.
+
+Implement the three subclasses:
+
+| Class | Constructor | \`rental_cost(days)\` |
+|---|---|---|
+| \`Car\` | \`Car(plate, daily_rate, seats)\` | \`days * daily_rate\`, plus \`20 * days\` when \`seats >= 7\` |
+| \`Motorbike\` | \`Motorbike(plate, daily_rate)\` | \`days * daily_rate\`, multiplied by \`0.8\` (20% off) when \`days >= 7\` |
+| \`Truck\` | \`Truck(plate, daily_rate, load)\` | \`days * daily_rate + 50 * load\` |
+
+Rules:
+
+1. A subclass constructor first calls \`super().__init__(plate, daily_rate)\` (so the rate is checked first).
+2. \`Car\`: \`seats\` must be between 2 and 9 inclusive. \`Truck\`: \`load\` (tonnes) must be \`> 0\`. Otherwise raise \`InvalidValueError\`.
+3. \`rental_cost(days)\` raises \`InvalidValueError\` if \`days < 1\`; otherwise it **returns** the cost (no printing, no rounding — the tests use \`"%.2f"\`).
+
+Then write \`RentalShop\`:
+
+- \`add(vehicle)\` — raise \`ValueError\` if a vehicle with the same plate is already in the shop.
+- \`rent(plate, days)\` — checks in this order: unknown plate → \`KeyError\`; vehicle already rented → \`VehicleNotAvailableError\`; invalid \`days\` → \`InvalidValueError\` (raised by \`rental_cost\`; the vehicle stays available). On success: mark the vehicle rented, add the cost to the shop's revenue and **return** the cost.
+- \`give_back(plate)\` — unknown plate → \`KeyError\`; vehicle not rented → \`ValueError\`; otherwise it becomes available again.
+- \`available()\` returns the **sorted list** of plates that are not rented.
+- \`revenue()\` returns the total of all successful rentals (\`0\` at the start).
+
+**Example**
+
+\`\`\`python
+shop = RentalShop()
+shop.add(Car("30A-111", 40, 7))
+shop.add(Motorbike("29B-222", 10))
+print("%.2f" % shop.rent("30A-111", 3))   # 180.00
+print("%.2f" % shop.rent("29B-222", 7))   # 56.00
+print(shop.available())                   # []
+shop.give_back("30A-111")
+print(shop.available(), "%.2f" % shop.revenue())   # ['30A-111'] 236.00
+\`\`\`
+
+**Constraints:** rates and loads are ints or floats; \`days\` and \`seats\` are ints.`,
+    starterCode: `from abc import ABC, abstractmethod
+
+
+class InvalidValueError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class VehicleNotAvailableError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class Vehicle(ABC):
+    def __init__(self, plate, daily_rate):
+        if daily_rate <= 0:
+            raise InvalidValueError("daily rate must be positive")
+        self.plate = plate
+        self.daily_rate = daily_rate
+        self.rented = False
+
+    @abstractmethod
+    def rental_cost(self, days):
+        pass
+
+    def __str__(self):
+        return type(self).__name__ + " " + self.plate
+
+
+class Car(Vehicle):
+    # YOUR CODE HERE
+    pass
+
+
+class Motorbike(Vehicle):
+    # YOUR CODE HERE
+    pass
+
+
+class Truck(Vehicle):
+    # YOUR CODE HERE
+    pass
+
+
+class RentalShop:
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'shop = RentalShop()\nshop.add(Car("30A-111", 40, 7))\nshop.add(Motorbike("29B-222", 10))\nprint("%.2f" % shop.rent("30A-111", 3))\nprint("%.2f" % shop.rent("29B-222", 7))\nprint(shop.available())\nshop.give_back("30A-111")\nprint(shop.available(), "%.2f" % shop.revenue())', expected: "180.00\n56.00\n[]\n['30A-111'] 236.00" },
+      { code: "try:\n    Car('x', 50, 1)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(Truck('51C-999', 100, 2))", expected: "<class '__main__.InvalidValueError'> was raised\nTruck 51C-999" },
+    ],
+    hiddenTests: [
+      { code: 'print(Car("a", 30, 5).rental_cost(2), Car("b", 30, 7).rental_cost(2), Car("c", 30, 9).rental_cost(1))', expected: '60 100 50' },
+      { code: 'm = Motorbike("m", 10)\nprint("%.2f %.2f %.2f" % (m.rental_cost(1), m.rental_cost(6), m.rental_cost(7)))', expected: '10.00 60.00 56.00' },
+      { code: 't = Truck("t", 100, 2.5)\nprint("%.2f" % t.rental_cost(3))', expected: '425.00' },
+      { code: "for make in [lambda: Car('a', 0, 4), lambda: Car('a', 10, 10), lambda: Car('a', -5, 4), lambda: Motorbike('m', 0), lambda: Truck('t', 10, 0), lambda: Truck('t', 10, -1)]:\n    try:\n        make()\n    except Exception as e:\n        print(type(e).__name__)", expected: 'InvalidValueError\nInvalidValueError\nInvalidValueError\nInvalidValueError\nInvalidValueError\nInvalidValueError' },
+      { code: "for v in [Car('a', 10, 4), Motorbike('b', 10), Truck('c', 10, 1)]:\n    try:\n        v.rental_cost(0)\n    except Exception as e:\n        print(type(e).__name__)", expected: 'InvalidValueError\nInvalidValueError\nInvalidValueError' },
+      { code: "try:\n    Vehicle('x', 10)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nc = Car('a', 1, 2)\nprint(isinstance(c, Vehicle), c.rented, c)", expected: "<class 'TypeError'> was raised\nTrue False Car a" },
+      { code: "shop = RentalShop()\nshop.add(Car('a', 10, 4))\nsteps = [lambda: shop.add(Motorbike('a', 5)), lambda: shop.rent('zz', 1), lambda: shop.give_back('a'), lambda: shop.rent('a', 0), lambda: shop.give_back('zz')]\nfor step in steps:\n    try:\n        step()\n    except Exception as e:\n        print(type(e).__name__)\nprint(shop.available(), shop.revenue())", expected: "ValueError\nKeyError\nValueError\nInvalidValueError\nKeyError\n['a'] 0" },
+      { code: "shop = RentalShop()\nshop.add(Truck('t', 100, 1))\nshop.rent('t', 1)\nfor days in [2, 0]:\n    try:\n        shop.rent('t', days)\n    except Exception as e:\n        print(str(type(e)) + ' was raised')\nprint('%.2f' % shop.revenue())", expected: "<class '__main__.VehicleNotAvailableError'> was raised\n<class '__main__.VehicleNotAvailableError'> was raised\n150.00" },
+      { code: "shop = RentalShop()\nfor v in [Motorbike('c', 5), Car('a', 20, 4), Truck('b', 50, 1)]:\n    shop.add(v)\nprint(shop.available())\nshop.rent('b', 2)\nprint(shop.available())\nshop.give_back('b')\nshop.rent('b', 1)\nprint('%.2f' % shop.revenue())", expected: "['a', 'b', 'c']\n['a', 'c']\n250.00" },
+      { code: "shop = RentalShop()\nprint(shop.available(), shop.revenue())\nprint(Motorbike('29X', 3))", expected: '[] 0\nMotorbike 29X' },
+    ],
+    solution: `from abc import ABC, abstractmethod
+
+
+class InvalidValueError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class VehicleNotAvailableError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class Vehicle(ABC):
+    def __init__(self, plate, daily_rate):
+        if daily_rate <= 0:
+            raise InvalidValueError("daily rate must be positive")
+        self.plate = plate
+        self.daily_rate = daily_rate
+        self.rented = False
+
+    @abstractmethod
+    def rental_cost(self, days):
+        pass
+
+    def __str__(self):
+        return type(self).__name__ + " " + self.plate
+
+
+def check_days(days):
+    if days < 1:
+        raise InvalidValueError("days must be >= 1")
+
+
+class Car(Vehicle):
+    def __init__(self, plate, daily_rate, seats):
+        super().__init__(plate, daily_rate)
+        if seats < 2 or seats > 9:
+            raise InvalidValueError("seats must be between 2 and 9")
+        self.seats = seats
+
+    def rental_cost(self, days):
+        check_days(days)
+        cost = days * self.daily_rate
+        if self.seats >= 7:
+            cost += 20 * days
+        return cost
+
+
+class Motorbike(Vehicle):
+    # no extra data: the inherited __init__ is enough
+    def rental_cost(self, days):
+        check_days(days)
+        cost = days * self.daily_rate
+        if days >= 7:
+            cost *= 0.8
+        return cost
+
+
+class Truck(Vehicle):
+    def __init__(self, plate, daily_rate, load):
+        super().__init__(plate, daily_rate)
+        if load <= 0:
+            raise InvalidValueError("load must be positive")
+        self.load = load
+
+    def rental_cost(self, days):
+        check_days(days)
+        return days * self.daily_rate + 50 * self.load
+
+
+class RentalShop:
+    def __init__(self):
+        self.vehicles = {}   # plate -> vehicle
+        self.total = 0
+
+    def add(self, vehicle):
+        if vehicle.plate in self.vehicles:
+            raise ValueError("duplicate plate")
+        self.vehicles[vehicle.plate] = vehicle
+
+    def rent(self, plate, days):
+        if plate not in self.vehicles:
+            raise KeyError(plate)
+        vehicle = self.vehicles[plate]
+        if vehicle.rented:
+            raise VehicleNotAvailableError(plate)
+        cost = vehicle.rental_cost(days)   # may raise InvalidValueError
+        vehicle.rented = True
+        self.total += cost
+        return cost
+
+    def give_back(self, plate):
+        if plate not in self.vehicles:
+            raise KeyError(plate)
+        vehicle = self.vehicles[plate]
+        if not vehicle.rented:
+            raise ValueError("vehicle is not rented")
+        vehicle.rented = False
+
+    def available(self):
+        plates = []
+        for plate, vehicle in self.vehicles.items():
+            if not vehicle.rented:
+                plates.append(plate)
+        return sorted(plates)
+
+    def revenue(self):
+        return self.total
+`,
+    explanation: `### Ý tưởng
+Lớp trừu tượng \`Vehicle\` giữ phần chung (biển số, giá thuê, trạng thái, \`__str__\`) và bắt mọi lớp con cài \`rental_cost\`. Mỗi lớp con chỉ thêm dữ liệu riêng và công thức giá của mình. \`RentalShop\` **không cần biết** đang làm việc với loại xe nào: nó chỉ gọi \`vehicle.rental_cost(days)\` và đa hình chọn đúng công thức.
+
+### Từng bước
+1. \`check_days(days)\` là hàm phụ dùng chung cho ba lớp: \`days < 1\` → \`InvalidValueError\`.
+2. \`Car.__init__\`: \`super().__init__(plate, daily_rate)\` chạy trước (kiểm tra giá thuê và tạo \`plate\`, \`rented\`), sau đó kiểm tra \`seats < 2 or seats > 9\`. \`rental_cost\` cộng thêm \`20 * days\` nếu \`self.seats >= 7\`.
+3. \`Motorbike\` không có dữ liệu riêng nên **không cần** \`__init__\`: Python dùng luôn \`Vehicle.__init__\`. \`rental_cost\` nhân \`0.8\` khi \`days >= 7\`.
+4. \`Truck.__init__\` gọi \`super().__init__\` rồi kiểm tra \`load <= 0\`; \`rental_cost\` là \`days * daily_rate + 50 * load\` (phí tải trọng tính một lần).
+5. \`RentalShop.__init__\` tạo dict \`self.vehicles\` (biển số → xe) và \`self.total = 0\`.
+6. \`rent\` kiểm tra lần lượt: biển số lạ → \`KeyError\`; \`vehicle.rented\` → \`VehicleNotAvailableError\`; rồi \`cost = vehicle.rental_cost(days)\`. Nếu dòng này ném \`InvalidValueError\`, các dòng sau không chạy nên xe vẫn trống. Thành công thì đặt \`rented = True\`, cộng \`self.total\`, trả về \`cost\`.
+7. \`give_back\` kiểm tra biển số và trạng thái rồi đặt \`rented = False\`; \`available\` lọc xe chưa thuê và trả về \`sorted(plates)\`; \`revenue\` trả về \`self.total\`.
+
+### Lỗi hay gặp
+- Quên \`super().__init__(plate, daily_rate)\` trong \`Car\`/\`Truck\`: giá thuê \`0\` không bị chặn và \`str(car)\` gây \`AttributeError\` vì thiếu \`self.plate\`.
+- Đặt \`vehicle.rented = True\` **trước** khi gọi \`rental_cost\`: số ngày sai làm xe bị "kẹt" ở trạng thái đã thuê.
+- Đặt tên thuộc tính trùng tên phương thức (ví dụ \`self.revenue = 0\` trong \`RentalShop\`): thuộc tính che mất phương thức, gọi \`shop.revenue()\` gây \`TypeError: 'int' object is not callable\`.
+- Quên cài \`rental_cost\` ở một lớp con: lớp đó vẫn trừu tượng, tạo đối tượng gây \`TypeError\`.
+
+### Độ phức tạp
+- Thời gian: \`add\`, \`rent\`, \`give_back\` O(1) nhờ dict; \`available\` O(n log n) do sắp xếp.
+- Bộ nhớ: O(n) với n xe trong cửa hàng.`,
+    hint: 'Call super().__init__(plate, daily_rate) first in Car and Truck; Motorbike can reuse the inherited __init__. In rent(), compute the cost before marking the vehicle rented, and keep the running total in an attribute not named revenue.',
+  },
+  {
+    id: 'ch8-file-system',
+    chapter: 8,
+    title: 'Files and folders',
+    difficulty: 'hard',
+    statement: `Model a tiny file system with an abstract class and recursion. The exceptions \`InvalidNameError\` and \`DuplicateNameError\` and the **abstract** base class \`Node\` are given — do not change them.
+
+\`Node(name)\` raises \`InvalidNameError\` if \`name\` is empty or contains \`/\`, and stores \`self.name\`. Subclasses must implement its abstract methods \`size()\` and \`show(indent=0)\`.
+
+**\`File(Node)\`**
+- \`File(name, size)\` calls the parent constructor first, then raises \`ValueError\` if \`size < 0\`.
+- \`size()\` returns the size.
+- \`show(indent=0)\` prints one line: \`indent\` times two spaces, then \`<name> (<size>)\`, e.g. \`  notes.txt (120)\`.
+
+**\`Folder(Node)\`**
+- \`Folder(name)\` starts with no children.
+- \`add(node)\` adds a \`File\` or \`Folder\` as a child and **returns that node** (handy for chaining, see the example). Raise \`DuplicateNameError\` if this folder already has a child with the same name.
+- \`size()\` returns the total size of all files inside, at every depth (\`0\` for an empty folder).
+- \`count_files()\` returns how many files it contains, at every depth (folders are not counted).
+- \`show(indent=0)\` prints \`indent\` times two spaces, then \`<name>/\`; then it shows every child with \`indent + 1\`, children ordered by name.
+- \`find(name)\` returns a **sorted list of paths** of all nodes *below* this folder (files and folders, at any depth) whose name equals \`name\`. A path joins names with \`/\` and starts with this folder's name, e.g. \`root/docs/a.txt\`. The folder itself is not checked.
+
+**Example**
+
+\`\`\`python
+root = Folder("root")
+docs = root.add(Folder("docs"))
+docs.add(File("a.txt", 100))
+root.add(File("b.txt", 20))
+root.show()
+# root/
+#   b.txt (20)
+#   docs/
+#     a.txt (100)
+print(root.size(), root.count_files())   # 120 2
+print(root.find("a.txt"))                # ['root/docs/a.txt']
+\`\`\`
+
+**Constraints:** sizes are ints; the tree has at most 200 nodes and depth at most 20.`,
+    starterCode: `from abc import ABC, abstractmethod
+
+
+class InvalidNameError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class DuplicateNameError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class Node(ABC):
+    def __init__(self, name):
+        if name == "" or "/" in name:
+            raise InvalidNameError(name)
+        self.name = name
+
+    @abstractmethod
+    def size(self):
+        pass
+
+    @abstractmethod
+    def show(self, indent=0):
+        pass
+
+
+class File(Node):
+    # YOUR CODE HERE
+    pass
+
+
+class Folder(Node):
+    # YOUR CODE HERE
+    pass
+`,
+    sampleTests: [
+      { code: 'root = Folder("root")\ndocs = root.add(Folder("docs"))\ndocs.add(File("a.txt", 100))\nroot.add(File("b.txt", 20))\nroot.show()\nprint(root.size(), root.count_files())\nprint(root.find("a.txt"))', expected: "root/\n  b.txt (20)\n  docs/\n    a.txt (100)\n120 2\n['root/docs/a.txt']" },
+      { code: "root = Folder('root')\nroot.add(File('x', 1))\ntry:\n    root.add(Folder('x'))\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(root.size())", expected: "<class '__main__.DuplicateNameError'> was raised\n1" },
+    ],
+    hiddenTests: [
+      { code: 'f = Folder("empty")\nprint(f.size(), f.count_files(), f.find("x"))\nf.show()', expected: '0 0 []\nempty/' },
+      { code: "for make in [lambda: File('', 1), lambda: File('a/b', 1), lambda: Folder(''), lambda: Folder('x/')]:\n    try:\n        make()\n    except Exception as e:\n        print(type(e).__name__)", expected: 'InvalidNameError\nInvalidNameError\nInvalidNameError\nInvalidNameError' },
+      { code: "try:\n    File('neg', -1)\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')\nprint(File('zero', 0).size())", expected: "<class 'ValueError'> was raised\n0" },
+      { code: "try:\n    Node('n')\nexcept Exception as e:\n    print(str(type(e)) + ' was raised')", expected: "<class 'TypeError'> was raised" },
+      { code: 'f = File("song.mp3", 4000)\nf.show()\nf.show(2)', expected: 'song.mp3 (4000)\n    song.mp3 (4000)' },
+      { code: 'root = Folder("r")\ncur = root\nfor i in range(4):\n    cur = cur.add(Folder("d" + str(i)))\n    cur.add(File("f.txt", i + 1))\nprint(root.size(), root.count_files())\nprint(root.find("f.txt"))\nprint(root.find("d2"))', expected: "10 4\n['r/d0/d1/d2/d3/f.txt', 'r/d0/d1/d2/f.txt', 'r/d0/d1/f.txt', 'r/d0/f.txt']\n['r/d0/d1/d2']" },
+      { code: 'root = Folder("root")\na = root.add(Folder("a"))\nb = root.add(Folder("b"))\na.add(File("x", 1))\nb.add(File("x", 2))\nroot.add(File("x", 3))\nprint(root.find("x"))\nprint(a.find("x"))\nprint(root.find("root"))', expected: "['root/a/x', 'root/b/x', 'root/x']\n['a/x']\n[]" },
+      { code: 'root = Folder("proj")\nsrc = root.add(Folder("src"))\nsrc.add(File("main.py", 30))\nsrc.add(File("app.py", 70))\nroot.add(File("README", 5))\nroot.add(Folder("build"))\nroot.show()\nprint(src.size(), root.size(), root.count_files())', expected: 'proj/\n  README (5)\n  build/\n  src/\n    app.py (70)\n    main.py (30)\n100 105 3' },
+      { code: 'r = Folder("r")\nf = r.add(File("a", 5))\nprint(f.name, f.size())\nitems = [File("x", 1), Folder("y")]\nprint([n.size() for n in items], all(isinstance(n, Node) for n in items))', expected: 'a 5\n[1, 0] True' },
+    ],
+    solution: `from abc import ABC, abstractmethod
+
+
+class InvalidNameError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class DuplicateNameError(Exception):
+    pass  # only used for raising, nothing to change here
+
+
+class Node(ABC):
+    def __init__(self, name):
+        if name == "" or "/" in name:
+            raise InvalidNameError(name)
+        self.name = name
+
+    @abstractmethod
+    def size(self):
+        pass
+
+    @abstractmethod
+    def show(self, indent=0):
+        pass
+
+
+class File(Node):
+    def __init__(self, name, size):
+        super().__init__(name)
+        if size < 0:
+            raise ValueError("size must be >= 0")
+        self.file_size = size      # not self.size: that would hide size()
+
+    def size(self):
+        return self.file_size
+
+    def show(self, indent=0):
+        print("  " * indent + self.name + " (" + str(self.file_size) + ")")
+
+
+class Folder(Node):
+    def __init__(self, name):
+        super().__init__(name)
+        self.children = {}         # child name -> File or Folder
+
+    def add(self, node):
+        if node.name in self.children:
+            raise DuplicateNameError(node.name)
+        self.children[node.name] = node
+        return node
+
+    def size(self):
+        total = 0
+        for child in self.children.values():
+            total += child.size()
+        return total
+
+    def count_files(self):
+        count = 0
+        for child in self.children.values():
+            if isinstance(child, Folder):
+                count += child.count_files()
+            else:
+                count += 1
+        return count
+
+    def show(self, indent=0):
+        print("  " * indent + self.name + "/")
+        for name in sorted(self.children):
+            self.children[name].show(indent + 1)
+
+    def find(self, name):
+        result = []
+        for child in self.children.values():
+            if child.name == name:
+                result.append(self.name + "/" + child.name)
+            if isinstance(child, Folder):
+                for path in child.find(name):
+                    result.append(self.name + "/" + path)
+        return sorted(result)
+`,
+    explanation: `### Ý tưởng
+Cây thư mục là cấu trúc **đệ quy**: một \`Folder\` chứa các \`Node\`, mà mỗi \`Node\` lại có thể là \`Folder\`. Nhờ đa hình, \`Folder.size()\` chỉ cần gọi \`child.size()\` cho từng con mà không cần biết con là file hay thư mục: file trả về kích thước của nó (trường hợp cơ sở), thư mục tự đệ quy tiếp.
+
+### Từng bước
+1. \`File.__init__\`: \`super().__init__(name)\` kiểm tra tên, rồi \`size < 0\` → \`ValueError\`. Kích thước lưu trong \`self.file_size\` (**không** đặt tên \`self.size\`).
+2. \`File.size\` trả về \`self.file_size\`; \`File.show\` in \`"  " * indent + name + " (" + size + ")"\` (nhân chuỗi để tạo thụt lề).
+3. \`Folder.__init__\`: gọi \`super().__init__(name)\` rồi tạo \`self.children = {}\` (tên → node), giúp kiểm tra trùng tên trong O(1).
+4. \`add\`: tên đã có → \`DuplicateNameError\`; ngược lại lưu vào dict và \`return node\` để có thể viết \`docs = root.add(Folder("docs"))\`.
+5. \`size\` cộng \`child.size()\` của mọi con; \`count_files\` dùng \`isinstance(child, Folder)\` để đệ quy vào thư mục con, còn file thì cộng 1.
+6. \`show\` in dòng của chính mình rồi duyệt \`sorted(self.children)\` và gọi \`show(indent + 1)\` cho từng con.
+7. \`find\`: với mỗi con, nếu tên khớp thì thêm \`self.name + "/" + child.name\`; nếu con là thư mục thì gọi đệ quy \`child.find(name)\` (các đường dẫn bắt đầu từ tên con) và gắn thêm tiền tố \`self.name + "/"\`. Cuối cùng \`return sorted(result)\`.
+
+\`\`\`python
+def size(self):
+    total = 0
+    for child in self.children.values():
+        total += child.size()   # File hay Folder đều có size()
+    return total
+\`\`\`
+
+### Lỗi hay gặp
+- Viết \`self.size = size\` trong \`File\`: thuộc tính của đối tượng **che** phương thức \`size()\`, gọi \`f.size()\` gây \`TypeError: 'int' object is not callable\`.
+- Quên \`super().__init__(name)\`: tên sai (\`""\`, \`"a/b"\`) không bị chặn và node không có \`self.name\`.
+- Dùng \`self.children = []\` ở mức lớp (ngoài \`__init__\`): mọi thư mục dùng chung một danh sách con.
+- \`add\` không \`return node\`: \`docs = root.add(Folder("docs"))\` cho \`docs = None\`.
+
+### Độ phức tạp
+- Thời gian: \`size\`, \`count_files\` O(n) với n node trong cây con; \`show\` O(n log n) do sắp xếp con ở mỗi thư mục; \`find\` O(n · d + k log k) với d là độ sâu (ghép chuỗi đường dẫn) và k kết quả.
+- Bộ nhớ: O(d) cho ngăn xếp đệ quy, cộng O(k) cho danh sách kết quả.`,
+    hint: 'Store the file size in an attribute with another name (e.g. self.file_size) so it does not hide the size() method. Folder.size() just sums child.size(); find() calls child.find(name) on sub-folders and prefixes self.name + "/".',
   },
 ]
