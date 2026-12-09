@@ -74,7 +74,7 @@ export default function ExamRoom() {
     if (s && (shouldAutoSubmit(s, Date.now()) || isSubmitting(s.id))) submit()
   }, [submit])
 
-  if (!session) return <ExamIntro onStart={() => setSession(startExam())} />
+  if (!session) return <ExamIntro onStart={() => setSession(getActiveExam() ?? startExam())} />
 
   if (phase === 'grading') {
     return (
@@ -95,6 +95,15 @@ export default function ExamRoom() {
 
 function ExamIntro({ onStart }: { onStart: () => void }) {
   const count = examQuestionCount(allProblems)
+  // A double-click fires twice before React re-renders; only the first click may start an exam.
+  const started = useRef(false)
+  const [starting, setStarting] = useState(false)
+  const start = () => {
+    if (started.current) return
+    started.current = true
+    setStarting(true)
+    onStart()
+  }
   return (
     <div className="page">
       <header className="page-header">
@@ -141,7 +150,7 @@ function ExamIntro({ onStart }: { onStart: () => void }) {
               <li>Không có gợi ý hay lời giải trong lúc thi; xem lời giải mẫu ở trang kết quả.</li>
             </ul>
             <div>
-              <Button variant="primary" size="lg" onClick={onStart}>
+              <Button variant="primary" size="lg" onClick={start} disabled={starting}>
                 Bắt đầu làm bài
               </Button>
             </div>

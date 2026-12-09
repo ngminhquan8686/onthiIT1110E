@@ -99,3 +99,17 @@ export function isEdited(s: ExamSession, problem: Pick<Problem, 'id' | 'starterC
   const c = s.codes[problem.id]
   return c !== undefined && c !== problem.starterCode
 }
+
+/**
+ * How to split a stored question result into sample / hidden rows. The split comes from the
+ * `hidden` flags saved at grading time, not from the current bank, so editing a problem later
+ * cannot shift a hidden test into a "sample" row (which would reveal its content).
+ */
+export function resultSplit<T>(
+  bankSamples: T[],
+  result: { total: number; tests: { hidden: boolean }[] },
+): { samples: T[]; hiddenCount: number } {
+  const storedSamples = result.tests.length > 0 ? result.tests.filter((t) => !t.hidden).length : bankSamples.length
+  const samples = bankSamples.slice(0, Math.min(storedSamples, bankSamples.length))
+  return { samples, hiddenCount: Math.max(0, result.total - samples.length) }
+}

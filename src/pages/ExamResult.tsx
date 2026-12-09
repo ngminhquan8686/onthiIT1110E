@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getProblem } from '../problems'
 import { getHistory, type ExamResult as QuestionResult, type ExamSession } from '../exam/session'
-import { examTotals, formatDuration, formatScore, POINTS_PER_QUESTION, scoreLabel, timeTaken } from '../exam/examView'
+import { examTotals, formatDuration, formatScore, POINTS_PER_QUESTION, resultSplit, scoreLabel, timeTaken } from '../exam/examView'
 import { TestResults } from '../components/TestResults'
 import { buildRows, summarize } from '../components/testRows'
 import { Badge } from '../components/ui/Badge'
@@ -115,9 +115,8 @@ function QuestionBlock({
   const r = result ?? { passed: 0, total: 0, score: 0, tests: [] }
   const tone = r.total > 0 && r.passed === r.total ? 'success' : r.passed > 0 ? 'warning' : 'danger'
 
-  // Hidden tests are rendered by buildRows as number + verdict only.
-  const samples = p?.sampleTests ?? []
-  const hiddenCount = Math.max(0, r.total - samples.length)
+  // Hidden tests are rendered by buildRows as number + verdict only; the split comes from the stored flags.
+  const { samples, hiddenCount } = resultSplit(p?.sampleTests ?? [], r)
   const rows = p ? buildRows(samples, hiddenCount, r.tests, false) : []
   const submitted = code ?? p?.starterCode ?? ''
 

@@ -10,6 +10,7 @@ import {
   formatDuration,
   formatScore,
   isEdited,
+  resultSplit,
   scoreLabel,
   shouldAutoSubmit,
   timeTaken,
@@ -180,5 +181,21 @@ describe('submitOnce', () => {
       return session({ id: 'e2' })
     })
     expect(calls).toBe(2)
+  })
+})
+
+describe('resultSplit', () => {
+  const t = (hidden: boolean) => ({ hidden })
+  it('uses stored hidden flags, not the current bank', () => {
+    // graded with 1 sample + 2 hidden; bank now has 3 samples
+    const r = resultSplit(['s1', 's2', 's3'], { total: 3, tests: [t(false), t(true), t(true)] })
+    expect(r).toEqual({ samples: ['s1'], hiddenCount: 2 })
+  })
+  it('bank lost samples: extra stored samples become hidden rows', () => {
+    const r = resultSplit(['s1'], { total: 4, tests: [t(false), t(false), t(true), t(true)] })
+    expect(r).toEqual({ samples: ['s1'], hiddenCount: 3 })
+  })
+  it('no stored tests falls back to the bank', () => {
+    expect(resultSplit(['s1', 's2'], { total: 0, tests: [] })).toEqual({ samples: ['s1', 's2'], hiddenCount: 0 })
   })
 })
