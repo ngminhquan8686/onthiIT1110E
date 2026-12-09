@@ -90,6 +90,8 @@
 }
 .exam-intro__title {
   font-size: var(--text-lg);
+  /* more space above the heading than below: it belongs to the rules list */
+  margin-top: var(--space-2);
 }
 .exam-facts {
   display: grid;
@@ -109,6 +111,7 @@
 .exam-rules {
   display: grid;
   gap: var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 0;
   padding-left: var(--space-6);
   max-width: var(--measure);
 }
@@ -232,10 +235,37 @@
   overflow: hidden;
 }
 .exam-q__code summary {
+  /* same drawn chevron as the test-result rows, instead of the browser's triangle */
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
   cursor: pointer;
+  list-style: none;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
-  padding: var(--space-2) 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+}
+.exam-q__code summary::-webkit-details-marker {
+  display: none;
+}
+.exam-q__code summary::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-inline: var(--space-1);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  color: var(--color-text-muted);
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+  flex-shrink: 0;
+}
+.exam-q__code[open] > summary::before {
+  transform: rotate(45deg);
+}
+.exam-q__code summary:hover {
+  color: var(--color-accent-text);
 }
 .exam-q__code pre {
   overflow: auto;

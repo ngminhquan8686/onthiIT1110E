@@ -101,14 +101,14 @@ export default function Dashboard() {
                 <ul className="history-list">
                   {recent.map((h) => (
                     <li key={h.id}>
-                      <Link to={`/thi/ket-qua/${h.id}`} className="history-row" style={{ textDecoration: 'none', color: 'inherit' }}>
+                      <Link to={`/thi/ket-qua/${h.id}`} className="history-row">
                         <span className="history-row__date">{fmtDate(h.submittedAt!)}</span>
                         <span className="history-row__score">{scoreLabel(examTotals(h).score, h.problemIds.length)}</span>
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <p style={{ marginTop: 'var(--space-3)' }}>
+                <p className="history-more">
                   <Link to="/lich-su">Xem toàn bộ lịch sử</Link>
                 </p>
               </>
