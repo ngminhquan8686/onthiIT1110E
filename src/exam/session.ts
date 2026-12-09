@@ -26,6 +26,29 @@ function isObj(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
 }
 
+const VERDICTS = new Set(['AC', 'WA', 'RE', 'TLE'])
+
+function isTestResult(v: unknown): v is TestResult {
+  return (
+    isObj(v) &&
+    typeof v.index === 'number' &&
+    typeof v.hidden === 'boolean' &&
+    typeof v.verdict === 'string' && VERDICTS.has(v.verdict) &&
+    typeof v.stdout === 'string' &&
+    (v.error === undefined || typeof v.error === 'string')
+  )
+}
+
+function isExamResult(v: unknown): v is ExamResult {
+  return (
+    isObj(v) &&
+    typeof v.passed === 'number' &&
+    typeof v.total === 'number' &&
+    typeof v.score === 'number' &&
+    Array.isArray(v.tests) && v.tests.every(isTestResult)
+  )
+}
+
 function isSession(v: unknown): v is ExamSession {
   if (!isObj(v)) return false
   return (
@@ -34,15 +57,16 @@ function isSession(v: unknown): v is ExamSession {
     typeof v.startedAt === 'number' &&
     isObj(v.codes) && Object.values(v.codes).every((x) => typeof x === 'string') &&
     (v.submittedAt === undefined || typeof v.submittedAt === 'number') &&
-    (v.results === undefined || isObj(v.results))
+    (v.results === undefined || (isObj(v.results) && Object.values(v.results).every(isExamResult)))
   )
 }
 
 const isSessionOrNull = (v: unknown): v is ExamSession | null => v === null || isSession(v)
-const isHistory = (v: unknown): v is ExamSession[] => Array.isArray(v) && v.every(isSession)
+const isArray = (v: unknown): v is unknown[] => Array.isArray(v)
 
+/** Reads history, keeping every valid entry; one corrupt entry does not wipe the rest. */
 export function getHistory(): ExamSession[] {
-  return readJSON<ExamSession[]>(HISTORY_KEY, [], isHistory)
+  return readJSON<unknown[]>(HISTORY_KEY, [], isArray).filter(isSession)
 }
 
 export function getActiveExam(): ExamSession | null {
@@ -70,7 +94,7 @@ export function saveExamCode(problemId: string, code: string): void {
 }
 
 export function remainingMs(s: ExamSession, now: number): number {
-  return Math.max(0, EXAM_DURATION_MS - (now - s.startedAt))
+  return Math.min(EXAM_DURATION_MS, Math.max(0, EXAM_DURATION_MS - (now - s.startedAt)))
 }
 
 export function isExpired(s: ExamSession, now: number): boolean {

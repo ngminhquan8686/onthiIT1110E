@@ -92,4 +92,31 @@ describe('session', () => {
     ;(globalThis as any).localStorage.setItem('it1110e:v1:exam:active', '{bad')
     expect(getActiveExam()).toBeNull()
   })
+
+  it('remainingMs never exceeds the exam duration (clock skew / future startedAt)', () => {
+    const s = { id: 'a', problemIds: [], startedAt: 10_000, codes: {} }
+    expect(remainingMs(s, 0)).toBe(EXAM_DURATION_MS)
+  })
+  it('rejects an active session whose results are malformed', () => {
+    const base = { id: 'x', problemIds: ['p1'], startedAt: 1, codes: {} }
+    const set = (v: unknown) => (globalThis as any).localStorage.setItem('it1110e:v1:exam:active', JSON.stringify(v))
+    set({ ...base, results: { p1: { passed: 1, total: 2, score: 1, tests: [] } } })
+    expect(getActiveExam()?.id).toBe('x')
+    set({ ...base, results: { p1: { passed: '1', total: 2, score: 1, tests: [] } } })
+    expect(getActiveExam()).toBeNull()
+    set({ ...base, results: { p1: { passed: 1, total: 2, score: 1 } } })
+    expect(getActiveExam()).toBeNull()
+    set({ ...base, results: { p1: 'oops' } })
+    expect(getActiveExam()).toBeNull()
+    set({ ...base, results: { p1: { passed: 1, total: 2, score: 1, tests: [{ index: 0, hidden: 'no', verdict: 'AC', stdout: '' }] } } })
+    expect(getActiveExam()).toBeNull()
+  })
+  it('history keeps valid entries when one entry is corrupt', () => {
+    const good = { id: 'g', problemIds: [], startedAt: 1, codes: {}, submittedAt: 2, results: {} }
+    const bad = { id: 'b', problemIds: 'nope', startedAt: 1, codes: {} }
+    ;(globalThis as any).localStorage.setItem('it1110e:v1:exam:history', JSON.stringify([bad, good, 42]))
+    expect(getHistory().map((h) => h.id)).toEqual(['g'])
+    ;(globalThis as any).localStorage.setItem('it1110e:v1:exam:history', '{"not":"array"}')
+    expect(getHistory()).toEqual([])
+  })
 })
