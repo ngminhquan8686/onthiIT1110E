@@ -227,7 +227,7 @@ export function TestResults({ kind, rows, running, summary, error, emptyHint, ct
             <PixelArt sprite={STAR_SPRITE} palette={{ '#': 'var(--color-mark)' }} px={4} className="results__win-star" />
             <div>
               <p className="results__win-title">Chấp nhận! Qua hết {summary.total} test.</p>
-              <p className="results__win-sub">Bài này đã được tính là đã giải.</p>
+              {celebrateKey !== undefined && <p className="results__win-sub">Bài này đã được tính là đã giải.</p>}
             </div>
           </div>
         )}

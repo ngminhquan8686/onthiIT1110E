@@ -104,8 +104,9 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
       if (!live()) return
       setRun((prev) => (prev ? { ...prev, results, running: false } : prev))
       if (kind === 'submit') {
+        // Unlock for this view even if persisting the submit failed (e.g. storage full).
+        if (practice) setSolutionShown(true)
         if (practice && allPassed) {
-          setSolutionShown(true)
           setTab('solution')
           setCelebrateKey((k) => k + 1)
         }
@@ -147,7 +148,8 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
   const openSolution = () => {
     setTab('solution')
     // On narrow screens the statement panel sits above the editor: bring the tab into view.
-    tabsRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    tabsRef.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' })
     tabsRef.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus({ preventScroll: true })
   }
 
