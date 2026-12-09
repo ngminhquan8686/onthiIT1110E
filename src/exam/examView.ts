@@ -79,9 +79,9 @@ export function timerTone(remaining: number): TimerTone {
   return remaining <= EXAM_WARN_MS ? 'warning' : 'normal'
 }
 
-/** An unsubmitted session whose time is up must be graded right away with its saved code. */
+/** An unsubmitted session whose time is up, or whose submit was already confirmed, must be graded right away with its saved code. */
 export function shouldAutoSubmit(s: ExamSession | null, now: number): boolean {
-  return s !== null && s.submittedAt === undefined && isExpired(s, now)
+  return s !== null && s.submittedAt === undefined && (s.submitRequestedAt !== undefined || isExpired(s, now))
 }
 
 /** Number of questions a new exam would have with this bank (one per non-empty slot). */

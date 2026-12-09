@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { Link, useNavigate } from 'react-router-dom'
 import { allProblems, getProblem } from '../problems'
 import { getRunner, LOAD_ERROR_MESSAGE } from '../runner/client'
-import { finishExam, getActiveExam, isExpired, saveExamCode, startExam, type ExamSession } from '../exam/session'
+import { cancelSubmitRequest, finishExam, getActiveExam, isExpired, requestSubmit, saveExamCode, startExam, type ExamSession } from '../exam/session'
 import { EXAM_DURATION_MS, EXAM_WARN_MS } from '../exam/buildExam'
 import { codeFor, examQuestionCount, isEdited, maxScore, POINTS_PER_QUESTION, shouldAutoSubmit } from '../exam/examView'
 import { getProgress, gradeExam, type RunTests, isSubmitting, reportProgress, submitOnce, subscribeProgress } from '../exam/grade'
@@ -49,6 +49,7 @@ export default function ExamRoom() {
       navigate('/lich-su')
       return
     }
+    requestSubmit()
     setPhase('grading')
     setError(null)
     submitOnce(s.id, async () => {
@@ -83,6 +84,7 @@ export default function ExamRoom() {
         error={error}
         onRetry={submit}
         onBack={isExpired(session, Date.now()) ? undefined : () => {
+          cancelSubmitRequest()
           setError(null)
           setPhase('exam')
         }}

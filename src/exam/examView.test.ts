@@ -38,6 +38,21 @@ const prob = (id: string, samples: number, hidden: number): Problem => ({
   solution: '',
 })
 
+describe('shouldAutoSubmit (submit request)', () => {
+  const now = 1_000_000 + 1000
+  it('is true when a submit was already requested', () => {
+    expect(shouldAutoSubmit(session({ submitRequestedAt: 1_000_500 }), now)).toBe(true)
+  })
+  it('is false for a running exam and once submitted', () => {
+    expect(shouldAutoSubmit(session(), now)).toBe(false)
+    expect(shouldAutoSubmit(null, now)).toBe(false)
+    expect(shouldAutoSubmit(session({ submitRequestedAt: 1, submittedAt: 2 }), now)).toBe(false)
+  })
+  it('is true once time is up', () => {
+    expect(shouldAutoSubmit(session(), 1_000_000 + EXAM_DURATION_MS)).toBe(true)
+  })
+})
+
 describe('formatting', () => {
   it('formatClock gives mm:ss, rounds up, never negative', () => {
     expect(formatClock(EXAM_DURATION_MS)).toBe('90:00')
