@@ -33,7 +33,7 @@ export default function Summary() {
 
   const chapter = getChapter(id)
   // The page header already shows the chapter title, so drop the file's own H1.
-  const body = SUMMARIES[id].replace(/^# .*\n/, '')
+  const body = SUMMARIES[id].replace(/\r\n?/g, '\n').replace(/^# .*\n/, '')
   const idx = CHAPTERS.findIndex((c) => c.id === id)
   const prev = CHAPTERS[idx - 1]
   const next = CHAPTERS[idx + 1]
