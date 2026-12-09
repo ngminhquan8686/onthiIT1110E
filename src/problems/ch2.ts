@@ -289,7 +289,7 @@ Constraint: \`1 <= n <= 100000\`.`,
     difficulty: 'medium',
     statement: `Write a function \`is_prime(n)\` that returns \`True\` if the integer \`n\` is a prime number and \`False\` otherwise. Numbers less than 2 (including negatives) are not prime.
 
-Your loop should not try divisors larger than the square root of \`n\`.
+Tip: you only need to try divisors up to the square root of \`n\` — this keeps the function fast for large \`n\`.
 
 **Example**
 
@@ -386,6 +386,8 @@ Min: <smallest>
 Max: <largest>
 Average: <mean rounded to 2 decimal places>
 \`\`\`
+
+The average is printed with exactly 2 digits after the decimal point (for example \`5.33\`, \`4.00\`).
 
 If the very first number is \`0\` (no data), print only \`No numbers\`.
 

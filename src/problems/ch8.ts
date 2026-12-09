@@ -328,7 +328,7 @@ class Rabbit(Animal):
     statement: `The exception class \`InsufficientFundsError\` is given (it is only used for raising). Write the class \`BankAccount\`:
 
 - \`BankAccount(owner, balance=0)\` — raise \`ValueError\` if \`balance < 0\`.
-- \`get_balance()\` returns the current balance.
+- \`get_balance()\` returns the current balance, keeping its type: if every amount is an \`int\`, the balance stays an \`int\` (\`120\`, not \`120.0\`) — do not convert to \`float\`.
 - \`deposit(amount)\` — raise \`ValueError\` if \`amount <= 0\`; otherwise add it.
 - \`withdraw(amount)\` — raise \`ValueError\` if \`amount <= 0\`; raise \`InsufficientFundsError\` if \`amount > balance\`; otherwise subtract it. Withdrawing exactly the whole balance is allowed.
 - \`transfer(other, amount)\` — withdraw from \`self\` and deposit into \`other\`. If the withdrawal fails, **neither** account changes and the same exception propagates.
@@ -518,7 +518,7 @@ Rules:
 1. If **any** given length is \`<= 0\`, the constructor raises \`LengthException\`.
 2. (Triangle only) If all lengths are positive but they cannot form a valid triangle, raise \`InvalidTriangleException\`. Three lengths form a valid triangle when each one is **strictly smaller** than the sum of the other two (so \`1, 2, 3\` is invalid). The positive-length check (rule 1) is done first.
 3. \`area()\` and \`perimeter()\` **return** numbers; they do not print or round. The tests format them with \`"%.2f"\`.
-4. \`Figure.describe()\` is already written: it works for every subclass once \`area()\` is implemented. \`Figure\` itself cannot be instantiated.
+4. \`Figure.describe()\` is already written: it works for every subclass once \`area()\` is implemented. \`Figure\` itself cannot be instantiated: \`Figure()\` raises \`TypeError\` (this is what Python does for an abstract class).
 
 Heron's formula: with \`s = (a + b + c) / 2\`, \`area = sqrt(s * (s - a) * (s - b) * (s - c))\`.
 
