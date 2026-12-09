@@ -10,17 +10,24 @@ async function main() {
     console.log(`✗ ${msg}`)
   }
 
+  // Optional filter: `npm run verify -- ch5` checks only problems whose id starts with it.
+  const filter = process.argv[2]
+  const problems = filter ? allProblems.filter((p) => p.id.startsWith(filter)) : allProblems
+
   const seen = new Set<string>()
   for (const p of allProblems) {
     if (seen.has(p.id)) fail(`${p.id} duplicate id`)
     seen.add(p.id)
+  }
+  for (const p of problems) {
     if (p.sampleTests.length < 2) fail(`${p.id} needs >= 2 sample tests (has ${p.sampleTests.length})`)
     if (p.hiddenTests.length < 5) fail(`${p.id} needs >= 5 hidden tests (has ${p.hiddenTests.length})`)
     if (!p.starterCode.includes('YOUR CODE HERE')) fail(`${p.id} starterCode lacks "YOUR CODE HERE"`)
+    if (!p.explanation || p.explanation.trim().length < 200) fail(`${p.id} needs a detailed explanation (>= 200 chars)`)
   }
 
   const py = await loadPyodide()
-  for (const p of allProblems) {
+  for (const p of problems) {
     const tests = [...p.sampleTests, ...p.hiddenTests]
     tests.forEach((t, i) => {
       const r = runTestInPyodide(py, p.solution, t, p.files)
@@ -34,7 +41,7 @@ async function main() {
     console.log(`\n${failures} problem(s) found`)
     process.exit(1)
   }
-  console.log(`✓ ${allProblems.length} problems verified`)
+  console.log(`✓ ${problems.length} problems verified`)
 }
 
 main()

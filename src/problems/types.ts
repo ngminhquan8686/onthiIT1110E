@@ -19,6 +19,11 @@ export interface Problem {
   sampleTests: TestCase[]
   hiddenTests: TestCase[]
   solution: string
+  /**
+   * Lời giải chi tiết (Markdown, tiếng Việt): ý tưởng, các bước, lỗi hay gặp, độ phức tạp.
+   * Mở cho người học sau khi nộp bài.
+   */
+  explanation?: string
   hint?: string
 }
 
