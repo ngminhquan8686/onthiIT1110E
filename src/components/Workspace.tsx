@@ -90,12 +90,13 @@ function WorkspaceInner({ problem, code, onCodeChange, mode, onSubmitResult }: W
       const results = await runner.runTests(codeRef.current, tests, problem.files, (r) => {
         if (live()) setRun((prev) => (prev ? { ...prev, results: [...prev.results, r] } : prev))
       })
+      // Progress is persisted even if the student has already left this problem.
+      const allPassed = kind === 'submit' && summarize(results, tests.length).allPassed
+      if (practice && allPassed) markSolved(problem.id)
       if (!live()) return
       setRun((prev) => (prev ? { ...prev, results, running: false } : prev))
       if (kind === 'submit') {
-        const allPassed = summarize(results, tests.length).allPassed
         if (practice && allPassed) {
-          markSolved(problem.id)
           setSolutionShown(true)
           setTab('solution')
         }
